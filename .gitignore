@@ -1,0 +1,14 @@
+# Libraries (they are re-downloaded automatically, too heavy for Git) 
+node_modules/ 
+# SECRETS: never upload these 
+.env 
+.env.*
+!.env.example
+# Uploaded documents: private data, never on GitHub backend/storage/ 
+# Build results and logs 
+dist/ 
+build/ 
+*.log 
+# Windows / editor files 
+.DS_Store 
+Thumbs.db
