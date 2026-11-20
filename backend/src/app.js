@@ -1,0 +1,55 @@
+// =====================================================
+// backend/src/app.js
+// Builds the Express application: middleware + routes.
+// It does NOT start the server (that is server.js's job).
+// =====================================================
+
+import express from "express";
+import mongoose from "mongoose";
+import { env } from "./config/env.js";
+import {
+  securityHeaders,
+  corsPolicy,
+  globalLimiter,
+} from "./middleware/security.js";
+import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
+
+// ---------- CONFIGURATION ----------
+const APP_NAME = "PFE Platform API";
+const BODY_SIZE_LIMIT = "100kb"; // refuse huge JSON bodies
+// -----------------------------------
+
+const app = express();
+
+app.disable("x-powered-by"); // do not reveal the technology used
+
+// Behind a reverse proxy in production (Day 29), we need this
+// so rate limiting sees the real visitor IP.
+if (env.isProduction) {
+  app.set("trust proxy", 1);
+}
+
+// ORDER MATTERS: security first, then body reading, then routes
+app.use(securityHeaders);
+app.use(corsPolicy);
+app.use(globalLimiter);
+app.use(express.json({ limit: BODY_SIZE_LIMIT }));
+app.use(express.urlencoded({ extended: false, limit: BODY_SIZE_LIMIT }));
+
+// ---------- ROUTES ----------
+app.get("/api/health", (req, res) => {
+  const databaseReady = mongoose.connection.readyState === 1;
+  res.status(databaseReady ? 200 : 503).json({
+    status: databaseReady ? "ok" : "degraded",
+    app: APP_NAME,
+    database: databaseReady ? "connected" : "disconnected",
+  });
+});
+
+// (feature routes will be added here from Day 4)
+
+// ---------- ERRORS (must stay LAST) ----------
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+export default app;
