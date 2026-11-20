@@ -15,3 +15,4 @@ export { TimeSlot } from "./TimeSlot.js";
 export { Defense } from "./Defense.js";
 export { Notification } from "./Notification.js";
 export { AuditLog } from "./AuditLog.js";
+export { Session } from "./Session.js";

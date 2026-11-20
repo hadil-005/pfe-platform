@@ -1,0 +1,111 @@
+# =====================================================
+# Day 4 manual tests. Click "Send Request" above each ###.
+# The server must be running (npm run dev in backend).
+# =====================================================
+
+@baseUrl = http://localhost:5000/api
+@origin = http://localhost:5173
+
+### TEST 1: login as admin (expect 200 + csrfToken + Set-Cookie)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{
+  "email": "admin@univ.test",
+  "password": "Pfe@Dev2026!Test"
+}
+
+### TEST 2: who am I (expect 200)
+GET {{baseUrl}}/auth/me
+Origin: {{origin}}
+
+### TEST 3: logout WITHOUT the CSRF token (expect 403)
+POST {{baseUrl}}/auth/logout
+Origin: {{origin}}
+
+### TEST 4: logout from an evil website, even with the token (expect 403)
+POST {{baseUrl}}/auth/logout
+Origin: http://evil.com
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+### TEST 5: wrong password (expect 401 "Invalid email or password.")
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{
+  "email": "admin@univ.test",
+  "password": "wrong-password"
+}
+
+### TEST 6: unknown email (expect the SAME 401 message as test 5)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{
+  "email": "nobody@univ.test",
+  "password": "whatever"
+}
+
+### TEST 7: NoSQL injection attempt (expect 400)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{
+  "email": { "$ne": null },
+  "password": { "$ne": null }
+}
+
+### TEST 8: trying to set our own role (expect 400, unknown field)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{
+  "email": "amine.cherif@etu.univ.test",
+  "password": "Pfe@Dev2026!Test",
+  "role": "admin"
+}
+
+### TEST 9: not-yet-activated student has no password (expect 401)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{
+  "email": "asma.hamidi@etu.univ.test",
+  "password": "Pfe@Dev2026!Test"
+}
+
+### TEST 10: brute force. Click Send on this 5 times (expect 401 each time)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{
+  "email": "sara.bouzid@etu.univ.test",
+  "password": "wrong-password"
+}
+
+### TEST 11: right password but account now locked (expect 429)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{
+  "email": "sara.bouzid@etu.univ.test",
+  "password": "Pfe@Dev2026!Test"
+}
+
+### TEST 12: logout properly (expect 200). Run TEST 1 again first.
+POST {{baseUrl}}/auth/logout
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+### TEST 13: after logout the session is dead (expect 401)
+GET {{baseUrl}}/auth/me
+Origin: {{origin}}

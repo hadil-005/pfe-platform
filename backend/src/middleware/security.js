@@ -11,9 +11,10 @@ import { env } from "../config/env.js";
 
 // ---------- CONFIGURATION ----------
 const RATE_LIMIT = {
-  windowMinutes: 15, // time window
-  globalMax: 300,    // max requests per IP per window, whole API
-  authMax: 10,       // max requests per IP per window on login & co (used on Day 4)
+  windowMinutes: 15,   // time window
+  globalMax: 1000,     // max requests per IP per window, whole API
+                       // (high on purpose: many students share the university's IP)
+  authMax: 20,         // max FAILED login-type requests per IP per window
 };
 const ALLOWED_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 const ALLOWED_HEADERS = ["Content-Type", "X-CSRF-Token"];
@@ -33,13 +34,13 @@ export const corsPolicy = cors({
     }
     return callback(null, false); // refuse silently
   },
-  credentials: true, // allows cookies (needed for login on Day 4)
+  credentials: true, // allows cookies
   methods: ALLOWED_METHODS,
   allowedHeaders: ALLOWED_HEADERS,
 });
 
 // 3) Rate limiters
-function buildLimiter(max) {
+function buildLimiter(max, extraOptions = {}) {
   return rateLimit({
     windowMs: RATE_LIMIT.windowMinutes * 60 * 1000,
     limit: max,
@@ -49,8 +50,10 @@ function buildLimiter(max) {
       status: "error",
       message: "Too many requests. Please try again later.",
     },
+    ...extraOptions,
   });
 }
 
 export const globalLimiter = buildLimiter(RATE_LIMIT.globalMax);
-export const authLimiter = buildLimiter(RATE_LIMIT.authMax); // strict, for login routes
+// Strict limiter for login-type routes: successful requests are NOT counted
+export const authLimiter = buildLimiter(RATE_LIMIT.authMax, { skipSuccessfulRequests: true });

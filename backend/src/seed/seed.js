@@ -113,8 +113,7 @@ async function run() {
 
   // Accounts: 1 admin, 6 teachers, 12 students (the last student is not activated yet)
   const accounts = [
-    { email: ADMIN_EMAIL, passwordHash, role: ROLES.ADMIN, status: USER_STATUS.ACTIVE },
-    ...teachers.map((t) => ({
+    { email: ADMIN_EMAIL, passwordHash, role: ROLES.ADMIN, status: USER_STATUS.ACTIVE, displayName: "Administration PFE" },    ...teachers.map((t) => ({
       email: t.email, passwordHash, role: ROLES.TEACHER, status: USER_STATUS.ACTIVE, teacher: t._id,
     })),
     ...students.map((s, i) => {

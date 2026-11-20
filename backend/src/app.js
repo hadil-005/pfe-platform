@@ -1,10 +1,11 @@
 // =====================================================
 // backend/src/app.js
 // Builds the Express application: middleware + routes.
-// It does NOT start the server (that is server.js's job).
+// It does NOT start the server (that is server.js job).
 // =====================================================
 
 import express from "express";
+import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
 import { env } from "./config/env.js";
 import {
@@ -13,6 +14,7 @@ import {
   globalLimiter,
 } from "./middleware/security.js";
 import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
+import authRoutes from "./routes/auth.routes.js";
 
 // ---------- CONFIGURATION ----------
 const APP_NAME = "PFE Platform API";
@@ -35,6 +37,13 @@ app.use(corsPolicy);
 app.use(globalLimiter);
 app.use(express.json({ limit: BODY_SIZE_LIMIT }));
 app.use(express.urlencoded({ extended: false, limit: BODY_SIZE_LIMIT }));
+app.use(cookieParser());
+
+// API answers contain private data: browsers and proxies must never cache them
+app.use("/api", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
 
 // ---------- ROUTES ----------
 app.get("/api/health", (req, res) => {
@@ -46,7 +55,8 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// (feature routes will be added here from Day 4)
+app.use("/api/auth", authRoutes);
+// (feature routes will be added here from Day 8)
 
 // ---------- ERRORS (must stay LAST) ----------
 app.use(notFoundHandler);
