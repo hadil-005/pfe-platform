@@ -1,21 +1,36 @@
 // =====================================================
 // backend/src/routes/auth.routes.js
-// POST /api/auth/login   : open a session
-// POST /api/auth/logout  : close the session
-// GET  /api/auth/me      : who am I (also returns the CSRF token)
+// POST /api/auth/login                open a session
+// POST /api/auth/logout               close the session
+// GET  /api/auth/me                   who am I (+ CSRF token)
+// POST /api/auth/request-activation   email me an activation link
+// POST /api/auth/activate             choose my password (link token)
+// POST /api/auth/forgot-password      email me a reset link
+// POST /api/auth/reset-password       choose a new password (link token)
 // =====================================================
 
 import { Router } from "express";
-import { authLimiter } from "../middleware/security.js";
+import { authLimiter, sensitiveLimiter } from "../middleware/security.js";
 import { validate } from "../middleware/validate.js";
 import { requireAuth, authenticated } from "../middleware/auth.js";
-import { loginSchema } from "../validators/auth.validators.js";
+import {
+  loginSchema, emailOnlySchema, tokenAndPasswordSchema,
+} from "../validators/auth.validators.js";
 import { loginUser } from "../services/auth.service.js";
+import {
+  requestActivation, activateAccount, requestPasswordReset, resetPassword,
+} from "../services/credentials.service.js";
 import {
   setSessionCookie, clearSessionCookie, destroySession,
 } from "../services/session.service.js";
 import { toPublicUser } from "../utils/userPayload.js";
 import { logAudit } from "../utils/audit.js";
+
+// ---------- CONFIGURATION ----------
+// The same sentence whether the email exists or not (no account enumeration)
+const ACTIVATION_SENT = "If this email belongs to an account waiting for activation, a link has been sent.";
+const RESET_SENT = "If this email belongs to an active account, a reset link has been sent.";
+// -----------------------------------
 
 const router = Router();
 
@@ -42,6 +57,26 @@ router.get("/me", requireAuth, (req, res) => {
     user: toPublicUser(req.user),
     csrfToken: req.authSession.csrfToken,
   });
+});
+
+router.post("/request-activation", sensitiveLimiter, validate(emailOnlySchema), async (req, res) => {
+  await requestActivation(req.valid.body.email, req);
+  res.json({ status: "ok", message: ACTIVATION_SENT });
+});
+
+router.post("/activate", authLimiter, validate(tokenAndPasswordSchema), async (req, res) => {
+  await activateAccount(req.valid.body, req);
+  res.json({ status: "ok", message: "Your account is now active. You can log in." });
+});
+
+router.post("/forgot-password", sensitiveLimiter, validate(emailOnlySchema), async (req, res) => {
+  await requestPasswordReset(req.valid.body.email, req);
+  res.json({ status: "ok", message: RESET_SENT });
+});
+
+router.post("/reset-password", authLimiter, validate(tokenAndPasswordSchema), async (req, res) => {
+  await resetPassword(req.valid.body, req);
+  res.json({ status: "ok", message: "Your password has been changed. You can log in." });
 });
 
 export default router;

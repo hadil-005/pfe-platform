@@ -16,5 +16,10 @@ export const AUTH_CONFIG = Object.freeze({
   MAX_FAILED_LOGINS: 5,               // wrong passwords before the account is locked
   LOCK_MINUTES: 15,                   // lock duration
 
+  MIN_PASSWORD_LENGTH: 10,
   MAX_PASSWORD_LENGTH: 128,           // refuse absurdly long passwords (denial-of-service)
+
+  ACTIVATION_TOKEN_HOURS: 48,         // activation link lifetime
+  RESET_TOKEN_MINUTES: 30,            // password-reset link lifetime
+  TOKEN_RESEND_COOLDOWN_MINUTES: 2,   // no new link before 2 min (anti email-bombing)
 });

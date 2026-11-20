@@ -36,6 +36,7 @@ const nodeEnv = process.env.NODE_ENV || "development";
 export const env = {
   NODE_ENV: nodeEnv,
   isProduction: nodeEnv === "production",
+  isTest: nodeEnv === "test",
   PORT: Number(process.env.PORT) || 5000,
   MONGODB_URI: process.env.MONGODB_URI,
   SESSION_SECRET: process.env.SESSION_SECRET,

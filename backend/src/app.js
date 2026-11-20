@@ -15,6 +15,7 @@ import {
 } from "./middleware/security.js";
 import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
 import authRoutes from "./routes/auth.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 
 // ---------- CONFIGURATION ----------
 const APP_NAME = "PFE Platform API";
@@ -56,6 +57,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
 // (feature routes will be added here from Day 8)
 
 // ---------- ERRORS (must stay LAST) ----------

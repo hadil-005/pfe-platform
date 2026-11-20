@@ -15,6 +15,7 @@ const RATE_LIMIT = {
   globalMax: 1000,     // max requests per IP per window, whole API
                        // (high on purpose: many students share the university's IP)
   authMax: 20,         // max FAILED login-type requests per IP per window
+  sensitiveMax: 10,    // max "send me a link" requests per IP per window
 };
 const ALLOWED_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 const ALLOWED_HEADERS = ["Content-Type", "X-CSRF-Token"];
@@ -39,13 +40,14 @@ export const corsPolicy = cors({
   allowedHeaders: ALLOWED_HEADERS,
 });
 
-// 3) Rate limiters
+// 3) Rate limiters (switched off in automated tests, which run hundreds of requests)
 function buildLimiter(max, extraOptions = {}) {
   return rateLimit({
     windowMs: RATE_LIMIT.windowMinutes * 60 * 1000,
     limit: max,
     standardHeaders: "draft-7",
     legacyHeaders: false,
+    skip: () => env.isTest,
     message: {
       status: "error",
       message: "Too many requests. Please try again later.",
@@ -55,5 +57,7 @@ function buildLimiter(max, extraOptions = {}) {
 }
 
 export const globalLimiter = buildLimiter(RATE_LIMIT.globalMax);
-// Strict limiter for login-type routes: successful requests are NOT counted
+// Login-type routes: successful requests are NOT counted (only failures)
 export const authLimiter = buildLimiter(RATE_LIMIT.authMax, { skipSuccessfulRequests: true });
+// "Send me an email" routes: EVERY request counts (they always answer 200)
+export const sensitiveLimiter = buildLimiter(RATE_LIMIT.sensitiveMax);

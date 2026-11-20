@@ -1,0 +1,44 @@
+# =====================================================
+# Day 5 manual tests. Server running (npm run dev in backend).
+# The seed already created one PENDING student: asma.hamidi
+# =====================================================
+
+@baseUrl = http://localhost:5000/api
+@origin = http://localhost:5173
+
+### 1) Login as admin
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{ "email": "admin@univ.test", "password": "Pfe@Dev2026!Test" }
+
+### 2) List users (admin only)
+GET {{baseUrl}}/admin/users?status=pending
+Origin: {{origin}}
+
+### 3) Recent audit logs (admin only)
+GET {{baseUrl}}/admin/audit-logs?page=1&limit=10
+Origin: {{origin}}
+
+### 4) Ask for an activation link: LOOK AT THE SERVER TERMINAL, the link is printed there
+POST {{baseUrl}}/auth/request-activation
+Content-Type: application/json
+Origin: {{origin}}
+
+{ "email": "asma.hamidi@etu.univ.test" }
+
+### 5) Activate: replace the token below with the one printed in the terminal
+POST {{baseUrl}}/auth/activate
+Content-Type: application/json
+Origin: {{origin}}
+
+{ "token": "PASTE_THE_TOKEN_HERE", "password": "My-New-Passphrase-2026" }
+
+### 6) Forgot password (link printed in the terminal)
+POST {{baseUrl}}/auth/forgot-password
+Content-Type: application/json
+Origin: {{origin}}
+
+{ "email": "amine.cherif@etu.univ.test" }

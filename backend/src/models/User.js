@@ -30,7 +30,7 @@ const userSchema = new mongoose.Schema(
     lockUntil: { type: Date },
 
     // Activation and password reset: we store only HASHES of the tokens
-    activationTokenHash: { type: String, select: false },
+    activationTokenHash: { type: String, select: false, index: true },
     activationExpiresAt: { type: Date },
     passwordResetTokenHash: { type: String, select: false },
     passwordResetExpiresAt: { type: Date },
