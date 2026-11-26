@@ -68,3 +68,28 @@ export async function loginAs(email, password = TEST_PASSWORD) {
   if (res.status !== 200) throw new Error(`Test login failed for ${email}: HTTP ${res.status}`);
   return { agent, csrf: res.body.csrfToken };
 }
+// Creates a login account for a teacher record that has none
+export async function createTeacherAccount(teacher) {
+  const passwordHash = (cachedHash ??= await hashPassword(TEST_PASSWORD));
+  return User.create({
+    email: teacher.email, passwordHash, role: ROLES.TEACHER,
+    status: USER_STATUS.ACTIVE, teacher: teacher._id,
+  });
+}
+
+// Wraps a logged-in agent: adds the Origin and CSRF headers automatically
+//   const session = withSession(await loginAs(email));
+//   await session.post("/api/...", { ...body });
+export function withSession({ agent, csrf }) {
+  const safe = (req) => req.set("Origin", ORIGIN);
+  const unsafe = (req, body) => {
+    req.set("Origin", ORIGIN).set("X-CSRF-Token", csrf);
+    return body === undefined ? req : req.send(body);
+  };
+  return {
+    get: (url) => safe(agent.get(url)),
+    post: (url, body) => unsafe(agent.post(url), body),
+    patch: (url, body) => unsafe(agent.patch(url), body),
+    delete: (url) => unsafe(agent.delete(url)),
+  };
+}

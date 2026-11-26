@@ -5,6 +5,7 @@
 // =====================================================
 
 import express from "express";
+import teacherSubjectsRoutes from "./routes/teacherSubjects.routes.js";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
 import { env } from "./config/env.js";
@@ -58,7 +59,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
-// (feature routes will be added here from Day 8)
+app.use("/api/teacher/subjects", teacherSubjectsRoutes);
 
 // ---------- ERRORS (must stay LAST) ----------
 app.use(notFoundHandler);

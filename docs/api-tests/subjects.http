@@ -1,0 +1,74 @@
+# =====================================================
+# Day 8 manual tests. Backend running (npm run dev in backend).
+# After `npm run seed`, Karim Benali already has 2 subjects.
+# =====================================================
+
+@baseUrl = http://localhost:5000/api
+@origin = http://localhost:5173
+
+### 1) Login as a teacher
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{ "email": "k.benali@univ.test", "password": "Pfe@Dev2026!Test" }
+
+### 2) My subjects and quota (expect 2 items, quota used 2 of 3)
+GET {{baseUrl}}/teacher/subjects
+Origin: {{origin}}
+
+### 3) Create a subject (expect 201, status draft). Run it TWICE: the 2nd time gives 409 (limit of 3).
+# @name created
+POST {{baseUrl}}/teacher/subjects
+Content-Type: application/json
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+{
+  "title": "Plateforme de gestion de bibliothèque",
+  "description": "Description détaillée du sujet de projet de fin d'études.",
+  "problem": "Comment simplifier le suivi des prêts et des retours ?",
+  "objectives": "Concevoir et développer une application web complète.",
+  "technologies": ["React", "Node.js", "MongoDB"],
+  "maxStudents": 2
+}
+
+### 4) Edit the subject created in request 3 (expect 200)
+PATCH {{baseUrl}}/teacher/subjects/{{created.response.body.subject.id}}
+Content-Type: application/json
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+{ "title": "Plateforme moderne de gestion de bibliothèque" }
+
+### 5) Try to validate it yourself through an edit (expect 400)
+PATCH {{baseUrl}}/teacher/subjects/{{created.response.body.subject.id}}
+Content-Type: application/json
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+{ "status": "validated" }
+
+### 6) Submit it to the administrator (expect 200, status submitted)
+POST {{baseUrl}}/teacher/subjects/{{created.response.body.subject.id}}/submit
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+### 7) Submit it again (expect 409)
+POST {{baseUrl}}/teacher/subjects/{{created.response.body.subject.id}}/submit
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+### 8) Edit after submission (expect 409)
+PATCH {{baseUrl}}/teacher/subjects/{{created.response.body.subject.id}}
+Content-Type: application/json
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+{ "title": "Trop tard pour modifier" }
+
+### 9) Someone else's subject. In Compass, open the "subjects" collection, copy the _id of
+### "Plateforme e-learning adaptative" (teacher Samira) and paste it below (expect 404)
+GET {{baseUrl}}/teacher/subjects/PASTE_AN_ID_FROM_COMPASS_HERE
+Origin: {{origin}}

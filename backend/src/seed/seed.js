@@ -1,9 +1,10 @@
+
 // =====================================================
 // backend/src/seed/seed.js
 // DEVELOPMENT ONLY. Erases the database and fills it with
 // test data: 1 admin, 6 teachers, 12 students, subjects,
 // rooms and time slots.
-// Run with:  npm run seed
+// Run with: npm run seed
 // =====================================================
 
 import mongoose from "mongoose";
@@ -12,7 +13,12 @@ import { connectDatabase, disconnectDatabase } from "../config/db.js";
 import { hashPassword } from "../utils/password.js";
 import { ROLES, USER_STATUS, SUBJECT_STATUS } from "../config/constants.js";
 import {
-  Student, Teacher, User, Subject, Room, TimeSlot,
+  Student,
+  Teacher,
+  User,
+  Subject,
+  Room,
+  TimeSlot,
 } from "../models/index.js";
 
 // ---------- CONFIGURATION ----------
@@ -29,9 +35,18 @@ const TEACHERS = [
 ];
 
 const STUDENT_NAMES = [
-  ["Amine", "Cherif"], ["Sara", "Bouzid"], ["Walid", "Meziane"], ["Imane", "Taleb"],
-  ["Rayan", "Saidi"], ["Meriem", "Lakhdar"], ["Anis", "Brahimi"], ["Hiba", "Guerfi"],
-  ["Sofiane", "Rahmani"], ["Rania", "Ferhat"], ["Zakaria", "Djebbar"], ["Asma", "Hamidi"],
+  ["Amine", "Cherif"],
+  ["Sara", "Bouzid"],
+  ["Walid", "Meziane"],
+  ["Imane", "Taleb"],
+  ["Rayan", "Saidi"],
+  ["Meriem", "Lakhdar"],
+  ["Anis", "Brahimi"],
+  ["Hiba", "Guerfi"],
+  ["Sofiane", "Rahmani"],
+  ["Rania", "Ferhat"],
+  ["Zakaria", "Djebbar"],
+  ["Asma", "Hamidi"],
 ];
 
 const ROOMS = [
@@ -97,8 +112,13 @@ async function run() {
 
   // Institutional records
   const teachers = await Teacher.insertMany(
-    TEACHERS.map((t) => ({ ...t, department: "Informatique", canBeJuryMember: true }))
+    TEACHERS.map((t) => ({
+      ...t,
+      department: "Informatique",
+      canBeJuryMember: true,
+    }))
   );
+
   const students = await Student.insertMany(
     STUDENT_NAMES.map(([firstName, lastName], i) => ({
       studentNumber: `E2026${String(i + 1).padStart(3, "0")}`,
@@ -106,18 +126,36 @@ async function run() {
       lastName,
       email: `${firstName}.${lastName}@etu.univ.test`.toLowerCase(),
       formation: "Master 2 Informatique",
-      specialty: i % 2 === 0 ? "Génie Logiciel" : "Intelligence Artificielle",
+      specialty:
+        i % 2 === 0
+          ? "Génie Logiciel"
+          : "Intelligence Artificielle",
       group: i < 6 ? "G1" : "G2",
     }))
   );
 
-  // Accounts: 1 admin, 6 teachers, 12 students (the last student is not activated yet)
+  // Accounts: 1 admin, 6 teachers, 12 students
+  // (the last student is not activated yet)
   const accounts = [
-    { email: ADMIN_EMAIL, passwordHash, role: ROLES.ADMIN, status: USER_STATUS.ACTIVE, displayName: "Administration PFE" },    ...teachers.map((t) => ({
-      email: t.email, passwordHash, role: ROLES.TEACHER, status: USER_STATUS.ACTIVE, teacher: t._id,
+    {
+      email: ADMIN_EMAIL,
+      passwordHash,
+      role: ROLES.ADMIN,
+      status: USER_STATUS.ACTIVE,
+      displayName: "Administration PFE",
+    },
+
+    ...teachers.map((t) => ({
+      email: t.email,
+      passwordHash,
+      role: ROLES.TEACHER,
+      status: USER_STATUS.ACTIVE,
+      teacher: t._id,
     })),
+
     ...students.map((s, i) => {
       const isLast = i === students.length - 1;
+
       return {
         email: s.email,
         role: ROLES.STUDENT,
@@ -127,18 +165,37 @@ async function run() {
       };
     }),
   ];
+
   await User.create(accounts);
 
+  // Each subject takes the next free quota slot of its teacher (1, 2, 3)
+  const slotCounters = {};
+
   await Subject.insertMany(
-    SUBJECTS.map(([teacherIndex, title, status, technologies]) =>
-      buildSubject(teachers[teacherIndex]._id, title, status, technologies)
-    )
+    SUBJECTS.map(([teacherIndex, title, status, technologies]) => {
+      slotCounters[teacherIndex] =
+        (slotCounters[teacherIndex] || 0) + 1;
+
+      return {
+        ...buildSubject(
+          teachers[teacherIndex]._id,
+          title,
+          status,
+          technologies
+        ),
+        slot: slotCounters[teacherIndex],
+      };
+    })
   );
+
   await Room.insertMany(ROOMS);
   await TimeSlot.insertMany(TIME_SLOTS);
 
   console.log("\n[SEED] Done.");
-  console.log(`  Teachers: ${teachers.length} | Students: ${students.length} | Subjects: ${SUBJECTS.length}`);
+  console.log(
+    `  Teachers: ${teachers.length} | Students: ${students.length} | Subjects: ${SUBJECTS.length}`
+  );
+
   console.log("\n  Test accounts (same password for all):");
   console.log(`    Admin   : ${ADMIN_EMAIL}`);
   console.log(`    Teacher : ${TEACHERS[0].email}`);
