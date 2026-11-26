@@ -1,3 +1,4 @@
+
 // =====================================================
 // frontend/src/App.jsx
 // The map of all pages.
@@ -21,11 +22,14 @@ import SubjectDetailPage from "./pages/teacher/SubjectDetailPage.jsx";
 import PlaceholderPage from "./pages/PlaceholderPage.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import { NAVIGATION, ROLE_HOME } from "./config/navigation.js";
+import AdminSubjectsPage from "./pages/admin/AdminSubjectsPage.jsx";
+import AdminSubjectReviewPage from "./pages/admin/AdminSubjectReviewPage.jsx";
 
 // ---------- REAL PAGES ----------
 // Pages that are in the menu: address -> page
 const REAL_PAGES = {
   "/enseignant/sujets": <TeacherSubjectsPage />,
+  "/admin/sujets": <AdminSubjectsPage />,
 };
 
 // Pages that are NOT in the menu: addresses relative to the role's home
@@ -34,6 +38,9 @@ const EXTRA_ROUTES = {
     { path: "sujets/nouveau", element: <SubjectFormPage mode="create" /> },
     { path: "sujets/:id", element: <SubjectDetailPage /> },
     { path: "sujets/:id/modifier", element: <SubjectFormPage mode="edit" /> },
+  ],
+  admin: [
+    { path: "sujets/:id", element: <AdminSubjectReviewPage /> },
   ],
 };
 // --------------------------------

@@ -1,3 +1,4 @@
+
 // =====================================================
 // frontend/src/api/errorMessages.js
 // Turns any error into a SAFE message in French.
@@ -48,6 +49,7 @@ const KNOWN_MESSAGES = {
   "Add at least one technology or tool before submitting.":
     "Ajoutez au moins une technologie ou un outil avant de soumettre le sujet.",
   "A comment is required for this action.": "Un commentaire est obligatoire pour cette action.",
+  "Comment too long.": "Le commentaire est trop long (1000 caractères maximum).",
 };
 
 // Messages that contain a changing part (a number, a field name...)

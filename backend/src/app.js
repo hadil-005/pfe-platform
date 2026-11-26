@@ -6,6 +6,7 @@
 
 import express from "express";
 import teacherSubjectsRoutes from "./routes/teacherSubjects.routes.js";
+import adminSubjectsRoutes from "./routes/adminSubjects.routes.js";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
 import { env } from "./config/env.js";
@@ -60,6 +61,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/teacher/subjects", teacherSubjectsRoutes);
+app.use("/api/admin/subjects", adminSubjectsRoutes);
 
 // ---------- ERRORS (must stay LAST) ----------
 app.use(notFoundHandler);

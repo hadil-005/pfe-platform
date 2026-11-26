@@ -17,6 +17,8 @@ import { ROLES, SUBJECT_STATUS as S } from "./constants.js";
 // ---------- CONFIGURATION ----------
 export const EDITABLE_STATUSES = [S.DRAFT, S.TO_MODIFY];  // the teacher may edit
 export const DELETABLE_STATUSES = [S.DRAFT];              // the teacher may delete
+// Drafts belong to the teacher: administrators only see subjects that were submitted
+export const ADMIN_VISIBLE_STATUSES = Object.values(S).filter((status) => status !== S.DRAFT);
 export const REQUIRE_TECHNOLOGIES_ON_SUBMIT = true;       // at least one technology or tool
 // -----------------------------------
 

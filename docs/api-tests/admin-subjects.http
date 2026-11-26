@@ -1,0 +1,51 @@
+# =====================================================
+# Day 10 manual tests (backend running).
+# =====================================================
+
+@baseUrl = http://localhost:5000/api
+@origin = http://localhost:5173
+
+### 1) Login as ADMIN
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{ "email": "admin@univ.test", "password": "Pfe@Dev2026!Test" }
+
+### 2) The review queue (expect 200)
+# @name queue
+GET {{baseUrl}}/admin/subjects?status=submitted,under_review
+Origin: {{origin}}
+
+### 3) Validate without opening the review (expect 409: no skipped step)
+POST {{baseUrl}}/admin/subjects/{{queue.response.body.$.items[0].id}}/validate
+Content-Type: application/json
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+{}
+
+### 4) Refuse without a reason (expect 400 or 409)
+POST {{baseUrl}}/admin/subjects/{{queue.response.body.$.items[0].id}}/refuse
+Content-Type: application/json
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+{}
+
+### 5) An unknown filter (expect 400)
+GET {{baseUrl}}/admin/subjects?status=draft
+Origin: {{origin}}
+
+### 6) Now log in as a TEACHER and try the admin list (expect 403)
+# @name teacherLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{ "email": "k.benali@univ.test", "password": "Pfe@Dev2026!Test" }
+
+###
+GET {{baseUrl}}/admin/subjects
+Origin: {{origin}}
