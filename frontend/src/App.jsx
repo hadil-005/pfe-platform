@@ -3,6 +3,8 @@
 // The map of all pages.
 //  - public pages : login, first login, forgot password, activation, reset
 //  - one protected area per role (RequireRole + RoleShell)
+// Pages not built yet use <PlaceholderPage/>. To plug a real page,
+// add it to REAL_PAGES (pages of the menu) or EXTRA_ROUTES (other pages).
 // =====================================================
 
 import { Routes, Route } from "react-router-dom";
@@ -13,9 +15,28 @@ import RootRedirect from "./components/auth/RootRedirect.jsx";
 import LoginPage from "./pages/auth/LoginPage.jsx";
 import { RequestActivationPage, ForgotPasswordPage } from "./pages/auth/EmailRequestPages.jsx";
 import SetPasswordPage from "./pages/auth/SetPasswordPage.jsx";
+import TeacherSubjectsPage from "./pages/teacher/TeacherSubjectsPage.jsx";
+import SubjectFormPage from "./pages/teacher/SubjectFormPage.jsx";
+import SubjectDetailPage from "./pages/teacher/SubjectDetailPage.jsx";
 import PlaceholderPage from "./pages/PlaceholderPage.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import { NAVIGATION, ROLE_HOME } from "./config/navigation.js";
+
+// ---------- REAL PAGES ----------
+// Pages that are in the menu: address -> page
+const REAL_PAGES = {
+  "/enseignant/sujets": <TeacherSubjectsPage />,
+};
+
+// Pages that are NOT in the menu: addresses relative to the role's home
+const EXTRA_ROUTES = {
+  teacher: [
+    { path: "sujets/nouveau", element: <SubjectFormPage mode="create" /> },
+    { path: "sujets/:id", element: <SubjectDetailPage /> },
+    { path: "sujets/:id/modifier", element: <SubjectFormPage mode="edit" /> },
+  ],
+};
+// --------------------------------
 
 // Builds the protected routes of one interface from its menu definition
 function buildRoleRoutes(role) {
@@ -25,21 +46,19 @@ function buildRoleRoutes(role) {
   return (
     <Route key={role} element={<RequireRole role={role} />}>
       <Route path={home} element={<RoleShell role={role} />}>
-        {items.map((item) =>
-          item.to === home ? (
-            <Route
-              key={item.to}
-              index
-              element={<PlaceholderPage title={item.label} day={item.day} showProcess />}
-            />
+        {items.map((item) => {
+          const page = REAL_PAGES[item.to] ?? (
+            <PlaceholderPage title={item.label} day={item.day} showProcess={item.to === home} />
+          );
+          return item.to === home ? (
+            <Route key={item.to} index element={page} />
           ) : (
-            <Route
-              key={item.to}
-              path={item.to.slice(home.length + 1)}
-              element={<PlaceholderPage title={item.label} day={item.day} />}
-            />
-          )
-        )}
+            <Route key={item.to} path={item.to.slice(home.length + 1)} element={page} />
+          );
+        })}
+        {(EXTRA_ROUTES[role] ?? []).map(({ path, element }) => (
+          <Route key={path} path={path} element={element} />
+        ))}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Route>

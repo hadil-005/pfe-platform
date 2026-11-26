@@ -12,6 +12,7 @@ const GENERIC_MESSAGE = "Une erreur est survenue. Veuillez réessayer.";
 
 // Exact backend message -> message shown to the user
 const KNOWN_MESSAGES = {
+  // Authentication
   "Invalid email or password.": "E-mail ou mot de passe incorrect.",
   "Too many failed attempts. Please try again later.":
     "Trop de tentatives échouées. Réessayez dans quelques minutes.",
@@ -28,13 +29,35 @@ const KNOWN_MESSAGES = {
   "Authentication required.": "Veuillez vous connecter.",
   "You do not have permission to perform this action.":
     "Vous n'avez pas l'autorisation d'effectuer cette action.",
+  "Request origin not allowed.": "Requête refusée.",
+  "Invalid CSRF token.": "Votre session n'est plus valide. Rechargez la page.",
 
-  // Validation messages (one per field)
+  // Validation (one message per field)
   "Invalid email.": "Adresse e-mail invalide.",
   "Invalid token.": "Ce lien est invalide ou a expiré.",
   "This password is too common.": "Ce mot de passe est trop courant. Choisissez-en un autre.",
   "Password too long.": "Le mot de passe est trop long.",
+
+  // Subjects
+  "Resource not found.": "Élément introuvable.",
+  "Only a draft or a subject to modify can be edited.":
+    "Seul un brouillon ou un sujet à modifier peut être modifié.",
+  "Only a draft can be deleted.": "Seul un brouillon peut être supprimé.",
+  "The subject was modified in the meantime. Reload and try again.":
+    "Le sujet a été modifié entre-temps. Rechargez la page et réessayez.",
+  "Add at least one technology or tool before submitting.":
+    "Ajoutez au moins une technologie ou un outil avant de soumettre le sujet.",
+  "A comment is required for this action.": "Un commentaire est obligatoire pour cette action.",
 };
+
+// Messages that contain a changing part (a number, a field name...)
+const PATTERN_MESSAGES = [
+  [/maximum of \d+ subjects/i, "Vous avez déjà atteint le nombre maximal de sujets pour cette année universitaire."],
+  [/not allowed on a subject with the status/i, "Cette action n'est pas possible dans l'état actuel du sujet."],
+  [/is too short/i, "Un des champs est trop court. Vérifiez le formulaire."],
+  [/too long/i, "Un des champs est trop long. Vérifiez le formulaire."],
+  [/at least \d+ characters/i, "Le mot de passe est trop court."],
+];
 
 // When the message is unknown, we fall back on the HTTP status
 const STATUS_MESSAGES = {
@@ -43,7 +66,7 @@ const STATUS_MESSAGES = {
   401: "Veuillez vous connecter.",
   403: "Vous n'avez pas l'autorisation d'effectuer cette action.",
   404: "Élément introuvable.",
-  409: "Cette opération est en conflit avec des données existantes.",
+  409: "Cette opération est en conflit avec l'état actuel des données. Rechargez la page.",
   413: "Le contenu envoyé est trop volumineux.",
   429: "Trop de demandes. Réessayez dans quelques minutes.",
   500: "Erreur du serveur. Veuillez réessayer plus tard.",
@@ -51,17 +74,17 @@ const STATUS_MESSAGES = {
 };
 // -----------------------------------
 
+function lookup(message) {
+  if (!message) return undefined;
+  if (KNOWN_MESSAGES[message]) return KNOWN_MESSAGES[message];
+  return PATTERN_MESSAGES.find(([pattern]) => pattern.test(message))?.[1];
+}
+
 export function toFrenchMessage(error) {
   if (!(error instanceof ApiError)) return GENERIC_MESSAGE;
 
   // Validation error: use the first field message if we know it
-  const firstFieldMessage = error.fieldErrors?.[0]?.message;
-  if (error.status === 400 && firstFieldMessage) {
-    if (KNOWN_MESSAGES[firstFieldMessage]) return KNOWN_MESSAGES[firstFieldMessage];
-    if (/at least \d+ characters/.test(firstFieldMessage)) {
-      return "Le mot de passe est trop court.";
-    }
-  }
+  const fieldMessage = error.status === 400 ? lookup(error.fieldErrors?.[0]?.message) : undefined;
 
-  return KNOWN_MESSAGES[error.message] ?? STATUS_MESSAGES[error.status] ?? GENERIC_MESSAGE;
+  return fieldMessage ?? lookup(error.message) ?? STATUS_MESSAGES[error.status] ?? GENERIC_MESSAGE;
 }

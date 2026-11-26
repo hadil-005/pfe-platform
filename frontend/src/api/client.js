@@ -1,3 +1,4 @@
+
 // =====================================================
 // frontend/src/api/client.js
 // The ONLY place where the frontend talks to the backend.
@@ -51,7 +52,8 @@ export async function apiRequest(path, { method = "GET", body, signal, silent401
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal,
     });
-  } catch {
+  } catch (error) {
+    if (error?.name === "AbortError") throw error; // request cancelled on purpose (page left)
     throw new ApiError("Network error", 0);
   }
 
@@ -68,6 +70,7 @@ export async function apiRequest(path, { method = "GET", body, signal, silent401
     }
     throw new ApiError(data?.message || "Request failed", response.status, data?.errors);
   }
+
   return data;
 }
 
