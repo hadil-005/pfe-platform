@@ -36,6 +36,7 @@ export function toAdminSubjectView(subject) {
   return {
     id: String(subject._id),
     title: subject.title,
+    domain: subject.domain ?? null,
     description: subject.description,
     problem: subject.problem,
     objectives: subject.objectives,

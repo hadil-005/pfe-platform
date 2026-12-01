@@ -67,6 +67,20 @@ export const RULES = Object.freeze({
   JURY_SIZE: 3,
 });
 
+// ---------- SUBJECT DOMAINS (adapt to your university) ----------
+// Teachers choose ONE domain per subject; students filter the catalogue by domain.
+// The same list exists in frontend/src/config/subjects.js: keep both identical.
+export const SUBJECT_DOMAINS = Object.freeze([
+  "Intelligence artificielle et apprentissage automatique",
+  "Développement web et mobile",
+  "Réseaux, systèmes et sécurité",
+  "Systèmes d'information et bases de données",
+  "Données et big data",
+  "Systèmes embarqués et IoT",
+  "Génie logiciel",
+  "Autre",
+]);
+
 // ---------- FORMAT CHECKS ----------
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/; // "08:30"

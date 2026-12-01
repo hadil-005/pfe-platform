@@ -102,6 +102,7 @@ export default function SubjectDetailPage() {
         <div className="detail-layout">
           <Card title="Fiche du sujet">
             <dl className="detail-list">
+              <div><dt>Domaine</dt><dd>{subject.domain ?? "Non précisé"}</dd></div>
               <div><dt>Description</dt><dd>{subject.description}</dd></div>
               <div><dt>Problématique</dt><dd>{subject.problem}</dd></div>
               <div><dt>Objectifs et résultats attendus</dt><dd>{subject.objectives}</dd></div>

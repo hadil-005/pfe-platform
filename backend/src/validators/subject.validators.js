@@ -6,7 +6,7 @@
 // =====================================================
 
 import { z } from "zod";
-import { RULES } from "../config/constants.js";
+import { RULES, SUBJECT_DOMAINS } from "../config/constants.js";
 
 // ---------- CONFIGURATION ----------
 const LIMITS = {
@@ -40,6 +40,7 @@ const maxStudents = z
 // Creating a subject: the four main fields are required
 export const createSubjectSchema = z.strictObject({
   title: requiredText("Title", LIMITS.title),
+  domain: z.enum(SUBJECT_DOMAINS),
   description: requiredText("Description", LIMITS.description),
   problem: requiredText("Problem", LIMITS.problem),
   objectives: requiredText("Objectives", LIMITS.objectives),
@@ -53,6 +54,7 @@ export const createSubjectSchema = z.strictObject({
 export const updateSubjectSchema = z
   .strictObject({
     title: requiredText("Title", LIMITS.title).optional(),
+    domain: z.enum(SUBJECT_DOMAINS).optional(),
     description: requiredText("Description", LIMITS.description).optional(),
     problem: requiredText("Problem", LIMITS.problem).optional(),
     objectives: requiredText("Objectives", LIMITS.objectives).optional(),

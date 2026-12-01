@@ -1,0 +1,49 @@
+# =====================================================
+# Day 11 manual tests (backend running, after npm run seed).
+# =====================================================
+
+@baseUrl = http://localhost:5000/api
+@origin = http://localhost:5173
+
+### 1) Login as a STUDENT
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{ "email": "amine.cherif@etu.univ.test", "password": "Pfe@Dev2026!Test" }
+
+### 2) The catalogue (expect 9 validated subjects, no draft, no submitted one)
+# @name catalogue
+GET {{baseUrl}}/student/catalogue
+Origin: {{origin}}
+
+### 3) Search: accents and capitals do not matter (expect the fraud subject)
+GET {{baseUrl}}/student/catalogue?q=DETECTION fraude
+Origin: {{origin}}
+
+### 4) Filter by technology (expect the subjects using Python)
+GET {{baseUrl}}/student/catalogue?technology=python
+Origin: {{origin}}
+
+### 5) Values for the filter lists
+GET {{baseUrl}}/student/catalogue/filters
+Origin: {{origin}}
+
+### 6) One subject (expect 200)
+GET {{baseUrl}}/student/catalogue/{{catalogue.response.body.$.items[0].id}}
+Origin: {{origin}}
+
+### 7) The submitted subject "Chatbot universitaire multilingue" must be INVISIBLE:
+### search it (expect 0 results)
+GET {{baseUrl}}/student/catalogue?q=chatbot
+Origin: {{origin}}
+
+### 8) Its page: in Compass, copy the _id of that subject and paste it below (expect 404)
+GET {{baseUrl}}/student/catalogue/6b0df5b2e0b5d89d8eb7d002
+Origin: {{origin}}
+Cookie: pfe_sid=fDQwZBUDHvIatVrPm9QW2kj-ro8vG87ZcEgf8pxqUE8
+
+### 9) Injection attempt (expect 400)
+GET {{baseUrl}}/student/catalogue?teacher[$ne]=x
+Origin: {{origin}}

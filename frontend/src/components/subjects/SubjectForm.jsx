@@ -15,8 +15,9 @@ import SelectField from "../ui/SelectField.jsx";
 import TagInput from "../ui/TagInput.jsx";
 import TextAreaField from "../ui/TextAreaField.jsx";
 import TextField from "../ui/TextField.jsx";
-import { SUBJECT_LIMITS as LIMITS } from "../../config/subjects.js";
+import { SUBJECT_DOMAINS, SUBJECT_LIMITS as LIMITS } from "../../config/subjects.js";
 import { toPayload, validateSubject } from "../../utils/subjectValidation.js";
+
 
 // ---------- CONFIGURATION ----------
 const STUDENT_COUNT_OPTIONS = Array.from(
@@ -26,6 +27,12 @@ const STUDENT_COUNT_OPTIONS = Array.from(
     return { value, label: value === "1" ? "1 étudiant (monôme)" : `${value} étudiants` };
   }
 );
+
+const DOMAIN_OPTIONS = [
+  { value: "", label: "Choisir un domaine…" },
+  ...SUBJECT_DOMAINS.map((domain) => ({ value: domain, label: domain })),
+];
+
 // -----------------------------------
 
 export default function SubjectForm({
@@ -67,6 +74,11 @@ export default function SubjectForm({
             label="Titre du projet"
             maxLength={LIMITS.title.max}
             {...bind("title")}
+          />
+          <SelectField
+            label="Domaine"
+            options={DOMAIN_OPTIONS}
+            {...bind("domain")}
           />
           <TextAreaField
             label="Description détaillée"

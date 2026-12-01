@@ -11,7 +11,7 @@ import mongoose from "mongoose";
 import { env } from "../config/env.js";
 import { connectDatabase, disconnectDatabase } from "../config/db.js";
 import { hashPassword } from "../utils/password.js";
-import { ROLES, USER_STATUS, SUBJECT_STATUS } from "../config/constants.js";
+import { ROLES, USER_STATUS, SUBJECT_STATUS, SUBJECT_DOMAINS } from "../config/constants.js";
 import {
   Student,
   Teacher,
@@ -62,16 +62,24 @@ const TIME_SLOTS = [
   { label: "Après-midi 1", startTime: "13:30", endTime: "14:30" },
 ];
 
-// [teacher index, subject title, status, technologies]
+
+
+const [AI, WEB, NETWORK, INFO_SYSTEMS, DATA, EMBEDDED, SOFTWARE] = SUBJECT_DOMAINS;
+
+// [teacher index, subject title, status, technologies, domain]
 const SUBJECTS = [
-  [0, "Détection de fraude par apprentissage automatique", SUBJECT_STATUS.VALIDATED, ["Python", "scikit-learn"]],
-  [0, "Application mobile de suivi médical", SUBJECT_STATUS.VALIDATED, ["Flutter", "Firebase"]],
-  [1, "Plateforme e-learning adaptative", SUBJECT_STATUS.VALIDATED, ["React", "Node.js", "MongoDB"]],
-  [1, "Chatbot universitaire multilingue", SUBJECT_STATUS.SUBMITTED, ["NLP", "Python"]],
-  [2, "Supervision réseau avec tableau de bord temps réel", SUBJECT_STATUS.VALIDATED, ["Grafana", "Docker"]],
-  [2, "Reconnaissance d'images médicales", SUBJECT_STATUS.DRAFT, ["PyTorch", "OpenCV"]],
-  [3, "Système de gestion de bibliothèque", SUBJECT_STATUS.VALIDATED, ["Java", "Spring"]],
-  [3, "Analyse de sentiments sur les réseaux sociaux", SUBJECT_STATUS.SUBMITTED, ["Python", "BERT"]],
+  [0, "Détection de fraude par apprentissage automatique", SUBJECT_STATUS.VALIDATED, ["Python", "scikit-learn"], AI],
+  [0, "Application mobile de suivi médical", SUBJECT_STATUS.VALIDATED, ["Flutter", "Firebase"], WEB],
+  [1, "Plateforme e-learning adaptative", SUBJECT_STATUS.VALIDATED, ["React", "Node.js", "MongoDB"], WEB],
+  [1, "Chatbot universitaire multilingue", SUBJECT_STATUS.SUBMITTED, ["NLP", "Python"], AI],
+  [2, "Supervision réseau avec tableau de bord temps réel", SUBJECT_STATUS.VALIDATED, ["Grafana", "Docker"], NETWORK],
+  [2, "Reconnaissance d'images médicales", SUBJECT_STATUS.DRAFT, ["PyTorch", "OpenCV"], AI],
+  [3, "Système de gestion de bibliothèque", SUBJECT_STATUS.VALIDATED, ["Java", "Spring"], SOFTWARE],
+  [3, "Analyse de sentiments sur les réseaux sociaux", SUBJECT_STATUS.SUBMITTED, ["Python", "BERT"], DATA],
+  [4, "Détection d'intrusions réseau par apprentissage", SUBJECT_STATUS.VALIDATED, ["Python", "Suricata"], NETWORK],
+  [4, "Plateforme IoT pour l'agriculture intelligente", SUBJECT_STATUS.VALIDATED, ["Arduino", "MQTT"], EMBEDDED],
+  [5, "Tableau de bord décisionnel pour l'université", SUBJECT_STATUS.VALIDATED, ["Power BI", "SQL"], DATA],
+  [5, "Application web de gestion des stages", SUBJECT_STATUS.VALIDATED, ["Vue.js", "Express"], INFO_SYSTEMS],
 ];
 // -----------------------------------
 
@@ -80,10 +88,11 @@ if (env.isProduction) {
   process.exit(1);
 }
 
-function buildSubject(teacherId, title, status, technologies) {
+function buildSubject(teacherId, title, status, technologies, domain) {
   return {
     teacher: teacherId,
     title,
+    domain,
     description: `Description détaillée du sujet : ${title}.`,
     problem: `Problématique à résoudre dans le cadre du sujet : ${title}.`,
     objectives: "Concevoir, développer et évaluer une solution complète.",
@@ -170,19 +179,11 @@ async function run() {
 
   // Each subject takes the next free quota slot of its teacher (1, 2, 3)
   const slotCounters = {};
-
   await Subject.insertMany(
-    SUBJECTS.map(([teacherIndex, title, status, technologies]) => {
-      slotCounters[teacherIndex] =
-        (slotCounters[teacherIndex] || 0) + 1;
-
+    SUBJECTS.map(([teacherIndex, title, status, technologies, domain]) => {
+      slotCounters[teacherIndex] = (slotCounters[teacherIndex] || 0) + 1;
       return {
-        ...buildSubject(
-          teachers[teacherIndex]._id,
-          title,
-          status,
-          technologies
-        ),
+        ...buildSubject(teachers[teacherIndex]._id, title, status, technologies, domain),
         slot: slotCounters[teacherIndex],
       };
     })

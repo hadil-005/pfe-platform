@@ -8,6 +8,7 @@ import { SUBJECT_LIMITS as LIMITS } from "../config/subjects.js";
 
 export const EMPTY_SUBJECT = Object.freeze({
   title: "",
+  domain: "",
   description: "",
   problem: "",
   objectives: "",
@@ -21,6 +22,7 @@ export const EMPTY_SUBJECT = Object.freeze({
 export function toFormValues(subject) {
   return {
     title: subject.title,
+    domain: subject.domain ?? "",
     description: subject.description,
     problem: subject.problem,
     objectives: subject.objectives,
@@ -40,6 +42,7 @@ function checkRequired(errors, field, label, value, { min, max }) {
 export function validateSubject(values) {
   const errors = {};
   checkRequired(errors, "title", "Le titre", values.title, LIMITS.title);
+  if (!values.domain) errors.domain = "Choisissez le domaine du sujet.";
   checkRequired(errors, "description", "La description", values.description, LIMITS.description);
   checkRequired(errors, "problem", "La problématique", values.problem, LIMITS.problem);
   checkRequired(errors, "objectives", "Les objectifs", values.objectives, LIMITS.objectives);
@@ -65,6 +68,7 @@ export function validateSubject(values) {
 export function toPayload(values) {
   return {
     title: values.title.trim(),
+    domain: values.domain,
     description: values.description.trim(),
     problem: values.problem.trim(),
     objectives: values.objectives.trim(),

@@ -61,3 +61,16 @@ export const TEACHER_ROUTES = Object.freeze({
   detail: (id) => `/enseignant/sujets/${id}`,
   edit: (id) => `/enseignant/sujets/${id}/modifier`,
 });
+
+// ---------- SUBJECT DOMAINS ----------
+// MUST be identical to SUBJECT_DOMAINS in backend/src/config/constants.js
+export const SUBJECT_DOMAINS = Object.freeze([
+  "Intelligence artificielle et apprentissage automatique",
+  "Développement web et mobile",
+  "Réseaux, systèmes et sécurité",
+  "Systèmes d'information et bases de données",
+  "Données et big data",
+  "Systèmes embarqués et IoT",
+  "Génie logiciel",
+  "Autre",
+]);

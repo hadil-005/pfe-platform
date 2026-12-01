@@ -7,7 +7,7 @@
 // =====================================================
 
 import mongoose from "mongoose";
-import { SUBJECT_STATUS, RULES } from "../config/constants.js";
+import { SUBJECT_STATUS, RULES, SUBJECT_DOMAINS } from "../config/constants.js";
 
 const { ObjectId } = mongoose.Schema.Types;
 
@@ -37,6 +37,7 @@ const subjectSchema = new mongoose.Schema(
     },
 
     title: { type: String, required: true, trim: true, maxlength: 200 },
+     domain: { type: String, enum: SUBJECT_DOMAINS, trim: true },
     description: { type: String, required: true, trim: true, maxlength: 5000 },
     problem: { type: String, required: true, trim: true, maxlength: 2000 },
     objectives: { type: String, required: true, trim: true, maxlength: 3000 },

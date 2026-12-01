@@ -17,6 +17,7 @@ const ADMIN = "/api/admin/subjects";
 const TEACHER = "/api/teacher/subjects";
 const VALID = {
   title: "Détection de fraude bancaire",
+  domain: "Intelligence artificielle et apprentissage automatique",
   description: "Description détaillée du sujet de projet de fin d'études.",
   problem: "Comment détecter automatiquement les transactions frauduleuses ?",
   objectives: "Concevoir, entraîner et évaluer un modèle de détection.",

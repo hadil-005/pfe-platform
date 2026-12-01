@@ -18,6 +18,7 @@ import {
 import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
 import authRoutes from "./routes/auth.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import studentCatalogueRoutes from "./routes/studentCatalogue.routes.js";
 
 // ---------- CONFIGURATION ----------
 const APP_NAME = "PFE Platform API";
@@ -62,6 +63,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/teacher/subjects", teacherSubjectsRoutes);
 app.use("/api/admin/subjects", adminSubjectsRoutes);
+app.use("/api/student/catalogue", studentCatalogueRoutes);
 
 // ---------- ERRORS (must stay LAST) ----------
 app.use(notFoundHandler);

@@ -21,7 +21,7 @@ import { assertTeacherOwns } from "../utils/ownership.js";
 // ---------- CONFIGURATION ----------
 // The ONLY fields a teacher can write (everything else is decided by the server)
 const EDITABLE_FIELDS = [
-  "title", "description", "problem", "objectives",
+  "title", "domain", "description", "problem", "objectives",
   "technologies", "prerequisites", "constraints", "maxStudents",
 ];
 const MAX_COMMENT_LENGTH = 1000;
@@ -45,6 +45,7 @@ export function toTeacherSubjectView(subject) {
   return {
     id: String(subject._id),
     title: subject.title,
+    domain: subject.domain ?? null,
     description: subject.description,
     problem: subject.problem,
     objectives: subject.objectives,
