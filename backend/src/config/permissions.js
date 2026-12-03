@@ -33,6 +33,7 @@ export const PERMISSIONS = Object.freeze({
   "application:review": [TEACHER],     // applications of OWN subjects only
   "assignment:create": [TEACHER],
   "assignment:read-own": [STUDENT, TEACHER],
+  "assignment:read-supervised": [TEACHER], // the students a teacher supervises
   "assignment:read-all": [ADMIN],
 
   // ----- Documents (Days 17-19) -----

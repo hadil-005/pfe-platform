@@ -1,0 +1,85 @@
+# =====================================================
+# Day 14 manual tests (backend running, after npm run seed).
+# After the seed, Karim has 2 pending applications on his
+# subject "Détection de fraude" (Amine and Sara, ONE place).
+# =====================================================
+
+@baseUrl = http://localhost:5000/api
+@origin = http://localhost:5173
+
+### 1) Login as the teacher Karim
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{ "email": "k.benali@univ.test", "password": "Pfe@Dev2026!Test" }
+
+### 2) Applications received (expect 2 pending, with places per subject)
+# @name list
+GET {{baseUrl}}/teacher/applications
+Origin: {{origin}}
+
+### 3) Accept the first applicant, Amine (expect 200, status accepted)
+POST {{baseUrl}}/teacher/applications/{{list.response.body.$.items[0].id}}/accept
+Content-Type: application/json
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+{ "comment": "Bienvenue dans ce projet." }
+
+### 4) Accept the second applicant, Sara (expect 409: no place left)
+POST {{baseUrl}}/teacher/applications/{{list.response.body.$.items[1].id}}/accept
+Content-Type: application/json
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+{}
+
+### 5) Refuse Sara with a reason (expect 200, status refused)
+POST {{baseUrl}}/teacher/applications/{{list.response.body.$.items[1].id}}/refuse
+Content-Type: application/json
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+{ "comment": "Le sujet est déjà attribué." }
+
+### 6) My students (expect 1: Amine)
+GET {{baseUrl}}/teacher/assignments
+Origin: {{origin}}
+
+### 7) Forged fields (expect 400)
+POST {{baseUrl}}/teacher/applications/{{list.response.body.$.items[0].id}}/accept
+Content-Type: application/json
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+{ "status": "accepted", "student": "aaaaaaaaaaaaaaaaaaaaaaaa" }
+
+### 8) Now log in as Amine to see the result on the student side
+# @name studentLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{ "email": "amine.cherif@etu.univ.test", "password": "Pfe@Dev2026!Test" }
+
+### 9) Amine's applications: the fraud one is ACCEPTED, the other one
+### (Omar's intrusion subject) was WITHDRAWN automatically
+GET {{baseUrl}}/student/applications
+Origin: {{origin}}
+
+### 10) A teacher cannot see another teacher's applications: log in as Omar
+### (o.khelifi) and list his: he sees only Amine's old application, now withdrawn
+### 10) Login as Omar
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{
+  "email": "o.khelifi@univ.test",
+  "password": "Pfe@Dev2026!Test"
+}
+### 11) Omar sees only applications for his subjects
+GET {{baseUrl}}/teacher/applications
+Origin: {{origin}}

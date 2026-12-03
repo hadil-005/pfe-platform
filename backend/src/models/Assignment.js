@@ -24,6 +24,11 @@ const assignmentSchema = new mongoose.Schema(
     assignedAt: { type: Date, default: Date.now },
     cancelledAt: { type: Date },
     cancelReason: { type: String, trim: true, maxlength: 1000 },
+     // Seat (1..maxStudents of the subject) held while the assignment is active.
+    // Unique per subject (see the index below): the DATABASE refuses an assignment
+    // beyond the capacity of the subject, even for simultaneous requests.
+    // Removed when the assignment is cancelled.
+    seat: { type: Number, min: 1, max: RULES.MAX_STUDENTS_PER_SUBJECT },
   },
   { timestamps: true }
 );
@@ -35,5 +40,10 @@ assignmentSchema.index({ student: 1, academicYear: 1 }, { unique: true, ...onlyA
 assignmentSchema.index({ application: 1 }, { unique: true, ...onlyActive });
 assignmentSchema.index({ subject: 1, status: 1 });
 assignmentSchema.index({ teacher: 1, status: 1 });
+// Partial unique index: only assignments that hold a seat are concerned
+assignmentSchema.index(
+  { subject: 1, seat: 1 },
+  { unique: true, partialFilterExpression: { seat: { $type: "number" } } }
+);
 
 export const Assignment = mongoose.model("Assignment", assignmentSchema);
