@@ -29,6 +29,7 @@ export const PERMISSIONS = Object.freeze({
   // ----- Applications and assignments (Days 13-16) -----
   "application:create": [STUDENT],
   "application:read-own": [STUDENT],
+  "application:withdraw": [STUDENT],
   "application:review": [TEACHER],     // applications of OWN subjects only
   "assignment:create": [TEACHER],
   "assignment:read-own": [STUDENT, TEACHER],

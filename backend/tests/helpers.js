@@ -93,3 +93,12 @@ export function withSession({ agent, csrf }) {
     delete: (url) => unsafe(agent.delete(url)),
   };
 }
+
+// Creates a login account for a student record that has none
+export async function createStudentAccount(student) {
+  const passwordHash = (cachedHash ??= await hashPassword(TEST_PASSWORD));
+  return User.create({
+    email: student.email, passwordHash, role: ROLES.STUDENT,
+    status: USER_STATUS.ACTIVE, student: student._id,
+  });
+}

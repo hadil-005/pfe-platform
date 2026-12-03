@@ -1,0 +1,67 @@
+# =====================================================
+# Day 13 manual tests (backend running, after npm run seed).
+# After the seed, Amine already has 2 pending applications.
+# =====================================================
+
+@baseUrl = http://localhost:5000/api
+@origin = http://localhost:5173
+
+### 1) Login as a student (Amine)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{ "email": "amine.cherif@etu.univ.test", "password": "Pfe@Dev2026!Test" }
+
+### 2) My applications and quota (expect 2 items, quota 2 of 5)
+# @name mine
+GET {{baseUrl}}/student/applications
+Origin: {{origin}}
+
+### 3) Catalogue: pick a subject id to apply to
+# @name catalogue
+GET {{baseUrl}}/student/catalogue?q=e-learning
+Origin: {{origin}}
+
+### 4) Apply (expect 201). Send it TWICE: the 2nd time gives 409 (already applied)
+# @name applyFirst
+POST {{baseUrl}}/student/applications
+Content-Type: application/json
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+{
+  "subjectId": "{{catalogue.response.body.$.items[0].id}}",
+  "motivation": "Le développement web et l'éducation me passionnent."
+}
+
+### 5) Forged status and identity (expect 400)
+POST {{baseUrl}}/student/applications
+Content-Type: application/json
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+{
+  "subjectId": "{{catalogue.response.body.$.items[0].id}}",
+  "status": "accepted",
+  "student": "aaaaaaaaaaaaaaaaaaaaaaaa"
+}
+
+### 6) Withdraw the application created in 4 (expect 200)
+POST {{baseUrl}}/student/applications/6b118e38711c75cfd8d8ec8b/withdraw
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+### 7) Withdraw it again (expect 409)
+POST {{baseUrl}}/student/applications/6b118e38711c75cfd8d8ec8b/withdraw
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+### 8) A subject that is not validated: in Compass, copy the _id of the submitted
+### subject "Chatbot universitaire multilingue" and paste it (expect 404)
+POST {{baseUrl}}/student/applications
+Content-Type: application/json
+Origin: {{origin}}
+X-CSRF-Token: {{login.response.body.csrfToken}}
+
+{ "subjectId": "6b0ea728aa48a9dd0680ebb9" }

@@ -20,6 +20,11 @@ const applicationSchema = new mongoose.Schema(
     decidedBy: { type: ObjectId, ref: "User" },
     decidedAt: { type: Date },
     decisionComment: { type: String, trim: true, maxlength: 1000 },
+    // Quota slot (1..MAX_APPLICATIONS_PER_STUDENT) held while the application is active
+// (pending or accepted). Unique per student and year (see the index below), so the
+// DATABASE refuses a 6th application, even for simultaneous requests.
+// Removed when the application is withdrawn or refused.
+slot: { type: Number, min: 1, max: RULES.MAX_APPLICATIONS_PER_STUDENT },
   },
   { timestamps: true }
 );
@@ -27,5 +32,10 @@ const applicationSchema = new mongoose.Schema(
 applicationSchema.index({ student: 1, subject: 1 }, { unique: true });
 applicationSchema.index({ subject: 1, status: 1 });
 applicationSchema.index({ student: 1, status: 1 });
+// Partial unique index: only applications that hold a slot are concerned
+applicationSchema.index(
+  { student: 1, academicYear: 1, slot: 1 },
+  { unique: true, partialFilterExpression: { slot: { $type: "number" } } }
+);
 
 export const Application = mongoose.model("Application", applicationSchema);

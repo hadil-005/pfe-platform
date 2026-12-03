@@ -13,12 +13,7 @@ import { connectDatabase, disconnectDatabase } from "../config/db.js";
 import { hashPassword } from "../utils/password.js";
 import { ROLES, USER_STATUS, SUBJECT_STATUS, SUBJECT_DOMAINS } from "../config/constants.js";
 import {
-  Student,
-  Teacher,
-  User,
-  Subject,
-  Room,
-  TimeSlot,
+  Student, Teacher, User, Subject, Room, TimeSlot, Application,
 } from "../models/index.js";
 
 // ---------- CONFIGURATION ----------
@@ -82,6 +77,15 @@ const SUBJECTS = [
   [5, "Application web de gestion des stages", SUBJECT_STATUS.VALIDATED, ["Vue.js", "Express"], INFO_SYSTEMS],
 ];
 // -----------------------------------
+
+// [student index, subject title, motivation]
+const APPLICATIONS = [
+  [0, "Détection de fraude par apprentissage automatique", "Je souhaite travailler sur la détection de fraude, domaine qui m'intéresse depuis mon stage."],
+  [0, "Détection d'intrusions réseau par apprentissage", "Ce sujet combine mes deux centres d'intérêt : la sécurité et l'apprentissage automatique."],
+  [1, "Détection de fraude par apprentissage automatique", "J'ai suivi le module d'apprentissage automatique et je voudrais l'appliquer à un cas réel."],
+  [2, "Plateforme e-learning adaptative", "Je suis motivé par le développement web et l'éducation."],
+];
+
 
 if (env.isProduction) {
   console.error("[SEED] Refusing to run in production.");
@@ -177,9 +181,9 @@ async function run() {
 
   await User.create(accounts);
 
-  // Each subject takes the next free quota slot of its teacher (1, 2, 3)
+   // Each subject takes the next free quota slot of its teacher (1, 2, 3)
   const slotCounters = {};
-  await Subject.insertMany(
+  const subjects = await Subject.insertMany(
     SUBJECTS.map(([teacherIndex, title, status, technologies, domain]) => {
       slotCounters[teacherIndex] = (slotCounters[teacherIndex] || 0) + 1;
       return {
@@ -189,6 +193,21 @@ async function run() {
     })
   );
 
+  // A few pending applications (to try the teacher pages from Day 14)
+  const subjectByTitle = new Map(subjects.map((subject) => [subject.title, subject]));
+  const applicationSlots = {};
+  await Application.insertMany(
+    APPLICATIONS.map(([studentIndex, title, motivation]) => {
+      applicationSlots[studentIndex] = (applicationSlots[studentIndex] || 0) + 1;
+      return {
+        student: students[studentIndex]._id,
+        subject: subjectByTitle.get(title)._id,
+        motivation,
+        slot: applicationSlots[studentIndex],
+      };
+    })
+  );
+  
   await Room.insertMany(ROOMS);
   await TimeSlot.insertMany(TIME_SLOTS);
 
