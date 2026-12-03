@@ -4,9 +4,20 @@
 // =====================================================
 
 const DATE_TIME = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+const DATE_ONLY = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
+
+function toDate(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
 
 export function formatDateTime(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : DATE_TIME.format(date);
+  const date = toDate(value);
+  return date ? DATE_TIME.format(date) : "";
+}
+
+export function formatDate(value) {
+  const date = toDate(value);
+  return date ? DATE_ONLY.format(date) : "";
 }

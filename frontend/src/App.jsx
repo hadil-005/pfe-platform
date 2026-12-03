@@ -24,12 +24,15 @@ import NotFound from "./pages/NotFound.jsx";
 import { NAVIGATION, ROLE_HOME } from "./config/navigation.js";
 import AdminSubjectsPage from "./pages/admin/AdminSubjectsPage.jsx";
 import AdminSubjectReviewPage from "./pages/admin/AdminSubjectReviewPage.jsx";
+import CataloguePage from "./pages/student/CataloguePage.jsx";
+import CatalogueDetailPage from "./pages/student/CatalogueDetailPage.jsx";
 
 // ---------- REAL PAGES ----------
 // Pages that are in the menu: address -> page
 const REAL_PAGES = {
   "/enseignant/sujets": <TeacherSubjectsPage />,
   "/admin/sujets": <AdminSubjectsPage />,
+  "/etudiant/catalogue": <CataloguePage />,
 };
 
 // Pages that are NOT in the menu: addresses relative to the role's home
@@ -42,6 +45,9 @@ const EXTRA_ROUTES = {
   admin: [
     { path: "sujets/:id", element: <AdminSubjectReviewPage /> },
   ],
+  student: [   
+    { path: "catalogue/:id", element: <CatalogueDetailPage /> },  
+  ]
 };
 // --------------------------------
 

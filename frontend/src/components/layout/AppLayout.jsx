@@ -16,9 +16,11 @@ export default function AppLayout({ user, navItems, onLogout }) {
 
   // Close the mobile menu when the user navigates to another page
   useEffect(() => {
+    // Close the mobile menu after navigation.
+    // This state update is intentional.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSidebarOpen(false);
   }, [location.pathname]);
-
   // Close the mobile menu with the Escape key
   useEffect(() => {
     function handleKeyDown(event) {
