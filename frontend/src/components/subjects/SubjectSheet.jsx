@@ -31,7 +31,9 @@ export default function SubjectSheet({ subject }) {
         {subject.constraints && (
           <div><dt>Conditions particulières</dt><dd>{subject.constraints}</dd></div>
         )}
-        <div><dt>Étudiants pouvant être affectés</dt><dd>{subject.maxStudents}</dd></div>
+         {subject.maxStudents != null && (
+          <div><dt>Étudiants pouvant être affectés</dt><dd>{subject.maxStudents}</dd></div>
+        )}
       </dl>
     </Card>
   );

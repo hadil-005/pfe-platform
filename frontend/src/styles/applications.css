@@ -1,0 +1,55 @@
+/* =====================================================
+   frontend/src/styles/applications.css
+   Application pages and dashboards.
+   ===================================================== */
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.link-button:hover { text-decoration: underline; }
+
+.app-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+
+/* The text a student wrote: shown as plain text, line breaks kept */
+.motivation {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-primary-softer);
+  border-left: 3px solid var(--color-primary-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Subject list with places (teacher's page) */
+.subject-rows { display: flex; flex-direction: column; gap: var(--space-2); }
+.subject-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.subject-row.is-selected { background: var(--color-primary-softer); border-color: var(--color-primary); }
+.subject-row__info { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+/* Dashboard figures */
+.stat { display: flex; flex-direction: column; gap: var(--space-1); }
+.stat__value { font-size: 2.25rem; font-weight: 700; line-height: 1; color: var(--color-primary); }

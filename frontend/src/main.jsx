@@ -15,6 +15,7 @@ import "./styles/forms.css";
 import "./styles/subjects.css";
 import "./styles/admin.css";
 import "./styles/catalogue.css";
+import "./styles/applications.css";
 import App from "./App.jsx";
 import AuthProvider from "./context/AuthProvider.jsx";
 

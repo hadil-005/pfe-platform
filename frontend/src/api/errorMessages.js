@@ -50,10 +50,28 @@ const KNOWN_MESSAGES = {
     "Ajoutez au moins une technologie ou un outil avant de soumettre le sujet.",
   "A comment is required for this action.": "Un commentaire est obligatoire pour cette action.",
   "Comment too long.": "Le commentaire est trop long (1000 caractères maximum).",
+
+  // Applications and assignments
+  "You already have a definitive assignment.":
+    "Vous avez déjà un projet affecté : vous ne pouvez plus candidater.",
+  "This subject has no place left.": "Ce sujet n'a plus de place disponible.",
+  "You have already applied to this subject.": "Vous avez déjà candidaté à ce sujet.",
+  "Your application to this subject was refused.":
+    "Votre candidature à ce sujet a été refusée : vous ne pouvez pas la renouveler.",
+  "Only a pending application can be withdrawn.": "Seule une candidature en attente peut être retirée.",
+  "Only a pending application can be accepted.": "Seule une candidature en attente peut être acceptée.",
+  "Only a pending application can be refused.": "Seule une candidature en attente peut être refusée.",
+  "The application was modified in the meantime. Reload and try again.":
+    "La candidature a été modifiée entre-temps. Rechargez la page.",
+  "This subject is no longer open.": "Ce sujet n'est plus ouvert.",
+  "This application was already processed.": "Cette candidature a déjà été traitée.",
+  "This student already has a definitive assignment.": "Cet étudiant est déjà affecté à un autre sujet.",
+  "Motivation too long.": "La motivation est trop longue (1500 caractères maximum).",
 };
 
 // Messages that contain a changing part (a number, a field name...)
 const PATTERN_MESSAGES = [
+  [/at most \d+ subjects at the same time/i, "Vous avez atteint le nombre maximal de candidatures actives. Retirez-en une avant d'en déposer une nouvelle."],
   [/maximum of \d+ subjects/i, "Vous avez déjà atteint le nombre maximal de sujets pour cette année universitaire."],
   [/not allowed on a subject with the status/i, "Cette action n'est pas possible dans l'état actuel du sujet."],
   [/is too short/i, "Un des champs est trop court. Vérifiez le formulaire."],

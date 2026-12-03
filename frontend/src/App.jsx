@@ -26,15 +26,26 @@ import AdminSubjectsPage from "./pages/admin/AdminSubjectsPage.jsx";
 import AdminSubjectReviewPage from "./pages/admin/AdminSubjectReviewPage.jsx";
 import CataloguePage from "./pages/student/CataloguePage.jsx";
 import CatalogueDetailPage from "./pages/student/CatalogueDetailPage.jsx";
+import StudentDashboardPage from "./pages/student/StudentDashboardPage.jsx";
+import MyApplicationsPage from "./pages/student/MyApplicationsPage.jsx";
+import MyProjectPage from "./pages/student/MyProjectPage.jsx";
+import TeacherDashboardPage from "./pages/teacher/TeacherDashboardPage.jsx";
+import TeacherApplicationsPage from "./pages/teacher/TeacherApplicationsPage.jsx";
+import TeacherStudentsPage from "./pages/teacher/TeacherStudentsPage.jsx";
 
 // ---------- REAL PAGES ----------
 // Pages that are in the menu: address -> page
 const REAL_PAGES = {
-  "/enseignant/sujets": <TeacherSubjectsPage />,
   "/admin/sujets": <AdminSubjectsPage />,
+  "/enseignant": <TeacherDashboardPage />,
+  "/enseignant/sujets": <TeacherSubjectsPage />,
+  "/enseignant/candidatures": <TeacherApplicationsPage />,
+  "/enseignant/etudiants": <TeacherStudentsPage />,
+  "/etudiant": <StudentDashboardPage />,
   "/etudiant/catalogue": <CataloguePage />,
+  "/etudiant/candidatures": <MyApplicationsPage />,
+  "/etudiant/projet": <MyProjectPage />,
 };
-
 // Pages that are NOT in the menu: addresses relative to the role's home
 const EXTRA_ROUTES = {
   teacher: [

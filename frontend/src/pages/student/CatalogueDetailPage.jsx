@@ -22,6 +22,7 @@ import { STUDENT_ROUTES } from "../../config/catalogue.js";
 import { useApiQuery } from "../../hooks/useApiQuery.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { formatDate } from "../../utils/format.js";
+import ApplyPanel from "../../components/applications/ApplyPanel.jsx";
 
 export default function CatalogueDetailPage() {
   const { id } = useParams();
@@ -108,11 +109,8 @@ export default function CatalogueDetailPage() {
               )}
             </Card>
 
-            <Card title="Candidature">
-              <Alert tone="info">
-                Le dépôt de candidature sera disponible très prochainement sur cette page.
-              </Alert>
-            </Card>
+            <ApplyPanel subject={subject} />
+            
           </div>
         </div>
 

@@ -22,6 +22,7 @@ import studentCatalogueRoutes from "./routes/studentCatalogue.routes.js";
 import studentApplicationsRoutes from "./routes/studentApplications.routes.js";
 import teacherApplicationsRoutes from "./routes/teacherApplications.routes.js";
 import teacherAssignmentsRoutes from "./routes/teacherAssignments.routes.js"
+import studentAssignmentRoutes from "./routes/studentAssignment.routes.js";
 
 // ---------- CONFIGURATION ----------
 const APP_NAME = "PFE Platform API";
@@ -69,6 +70,7 @@ app.use("/api/admin/subjects", adminSubjectsRoutes);
 app.use("/api/student/catalogue", studentCatalogueRoutes);
 app.use("/api/student/applications", studentApplicationsRoutes);
 app.use("/api/teacher/applications", teacherApplicationsRoutes);
+app.use("/api/student/assignment", studentAssignmentRoutes);
 app.use("/api/teacher/assignments", teacherAssignmentsRoutes);
 
 // ---------- ERRORS (must stay LAST) ----------
