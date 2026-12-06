@@ -81,3 +81,28 @@ export const api = {
   patch: (path, body, options) => apiRequest(path, { ...options, method: "PATCH", body }),
   delete: (path, options) => apiRequest(path, { ...options, method: "DELETE" }),
 };
+// Downloads a file (Excel, PDF...). Returns a Blob.
+// The name of the saved file is chosen by the application, never by the server.
+export async function apiDownload(path) {
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method: "GET",
+      credentials: "same-origin",
+    });
+  } catch {
+    throw new ApiError("Network error", 0);
+  }
+
+  if (!response.ok) {
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      // not JSON: data stays null
+    }
+    if (response.status === 401 && unauthorizedHandler) unauthorizedHandler();
+    throw new ApiError(data?.message || "Request failed", response.status, data?.errors);
+  }
+  return response.blob();
+}

@@ -6,6 +6,7 @@
 //  - one protected area per role (RequireRole + RoleShell)
 // Pages not built yet use <PlaceholderPage/>. To plug a real page,
 // add it to REAL_PAGES (pages of the menu) or EXTRA_ROUTES (other pages).
+
 // =====================================================
 
 import { Routes, Route } from "react-router-dom";
@@ -32,7 +33,7 @@ import MyProjectPage from "./pages/student/MyProjectPage.jsx";
 import TeacherDashboardPage from "./pages/teacher/TeacherDashboardPage.jsx";
 import TeacherApplicationsPage from "./pages/teacher/TeacherApplicationsPage.jsx";
 import TeacherStudentsPage from "./pages/teacher/TeacherStudentsPage.jsx";
-
+import AdminAssignmentsPage from "./pages/admin/AdminAssignmentsPage.jsx";
 // ---------- REAL PAGES ----------
 // Pages that are in the menu: address -> page
 const REAL_PAGES = {
@@ -45,6 +46,7 @@ const REAL_PAGES = {
   "/etudiant/catalogue": <CataloguePage />,
   "/etudiant/candidatures": <MyApplicationsPage />,
   "/etudiant/projet": <MyProjectPage />,
+  "/admin/affectations": <AdminAssignmentsPage />,
 };
 // Pages that are NOT in the menu: addresses relative to the role's home
 const EXTRA_ROUTES = {

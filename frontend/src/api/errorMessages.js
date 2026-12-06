@@ -67,6 +67,8 @@ const KNOWN_MESSAGES = {
   "This application was already processed.": "Cette candidature a déjà été traitée.",
   "This student already has a definitive assignment.": "Cet étudiant est déjà affecté à un autre sujet.",
   "Motivation too long.": "La motivation est trop longue (1500 caractères maximum).",
+  "Too many rows to export. Refine the filters.":
+    "Trop de lignes à exporter. Affinez les filtres (formation, groupe...).",
 };
 
 // Messages that contain a changing part (a number, a field name...)

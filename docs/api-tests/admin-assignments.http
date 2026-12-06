@@ -1,0 +1,55 @@
+# =====================================================
+# Day 16 manual tests (backend running, after npm run seed).
+# To really see assignments, first accept Amine as Karim (Day 14 file).
+# =====================================================
+
+@baseUrl = http://localhost:5000/api
+@origin = http://localhost:5173
+
+### 1) Login as ADMIN
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{ "email": "admin@univ.test", "password": "Pfe@Dev2026!Test" }
+
+### 2) The students report (expect 12 students and the summary)
+GET {{baseUrl}}/admin/assignments
+Origin: {{origin}}
+
+### 3) Only the students without a subject, in group G1
+GET {{baseUrl}}/admin/assignments?status=unassigned&group=G1
+Origin: {{origin}}
+
+### 4) Search without accents (expect Amine Cherif)
+GET {{baseUrl}}/admin/assignments?q=CHERIF
+Origin: {{origin}}
+
+### 5) Published subjects without any application
+GET {{baseUrl}}/admin/assignments/subjects?flag=no_applications
+Origin: {{origin}}
+
+### 6) Consistency check (expect no issue on a healthy database)
+GET {{baseUrl}}/admin/assignments/consistency
+Origin: {{origin}}
+
+### 7) Excel export (use "Save Response Body" to keep the file)
+GET {{baseUrl}}/admin/assignments/export?format=xlsx
+Origin: {{origin}}
+
+### 8) Invalid format (expect 400)
+GET {{baseUrl}}/admin/assignments/export?format=exe
+Origin: {{origin}}
+
+### 9) A teacher cannot read any of this: log in as Karim, then repeat 2 (expect 403)
+# @name teacherLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{ "email": "k.benali@univ.test", "password": "Pfe@Dev2026!Test" }
+
+###
+GET {{baseUrl}}/admin/assignments
+Origin: {{origin}}

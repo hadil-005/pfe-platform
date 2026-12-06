@@ -23,6 +23,7 @@ import studentApplicationsRoutes from "./routes/studentApplications.routes.js";
 import teacherApplicationsRoutes from "./routes/teacherApplications.routes.js";
 import teacherAssignmentsRoutes from "./routes/teacherAssignments.routes.js"
 import studentAssignmentRoutes from "./routes/studentAssignment.routes.js";
+import adminAssignmentsRoutes from "./routes/adminAssignments.routes.js";
 
 // ---------- CONFIGURATION ----------
 const APP_NAME = "PFE Platform API";
@@ -72,7 +73,7 @@ app.use("/api/student/applications", studentApplicationsRoutes);
 app.use("/api/teacher/applications", teacherApplicationsRoutes);
 app.use("/api/student/assignment", studentAssignmentRoutes);
 app.use("/api/teacher/assignments", teacherAssignmentsRoutes);
-
+app.use("/api/admin/assignments", adminAssignmentsRoutes);
 // ---------- ERRORS (must stay LAST) ----------
 app.use(notFoundHandler);
 app.use(errorHandler);
