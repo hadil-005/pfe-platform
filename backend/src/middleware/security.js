@@ -16,6 +16,7 @@ const RATE_LIMIT = {
                        // (high on purpose: many students share the university's IP)
   authMax: 20,         // max FAILED login-type requests per IP per window
   sensitiveMax: 10,    // max "send me a link" requests per IP per window
+  uploadMax: 20,       // max file uploads per USER per window
 };
 const ALLOWED_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 const ALLOWED_HEADERS = ["Content-Type", "X-CSRF-Token"];
@@ -61,3 +62,8 @@ export const globalLimiter = buildLimiter(RATE_LIMIT.globalMax);
 export const authLimiter = buildLimiter(RATE_LIMIT.authMax, { skipSuccessfulRequests: true });
 // "Send me an email" routes: EVERY request counts (they always answer 200)
 export const sensitiveLimiter = buildLimiter(RATE_LIMIT.sensitiveMax);
+// File uploads: counted PER USER (the route runs it AFTER the login check), not per IP,
+// because many students share the university's IP address.
+export const uploadLimiter = buildLimiter(RATE_LIMIT.uploadMax, {
+  keyGenerator: (req) => (req.user ? String(req.user._id) : "anonymous"),
+});
