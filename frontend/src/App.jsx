@@ -34,6 +34,8 @@ import TeacherDashboardPage from "./pages/teacher/TeacherDashboardPage.jsx";
 import TeacherApplicationsPage from "./pages/teacher/TeacherApplicationsPage.jsx";
 import TeacherStudentsPage from "./pages/teacher/TeacherStudentsPage.jsx";
 import AdminAssignmentsPage from "./pages/admin/AdminAssignmentsPage.jsx";
+import MyDocumentsPage from "./pages/student/MyDocumentsPage.jsx";
+import TeacherDocumentsPage from "./pages/teacher/TeacherDocumentsPage.jsx";
 // ---------- REAL PAGES ----------
 // Pages that are in the menu: address -> page
 const REAL_PAGES = {
@@ -47,6 +49,8 @@ const REAL_PAGES = {
   "/etudiant/candidatures": <MyApplicationsPage />,
   "/etudiant/projet": <MyProjectPage />,
   "/admin/affectations": <AdminAssignmentsPage />,
+  "/enseignant/documents": <TeacherDocumentsPage />,
+  "/etudiant/documents": <MyDocumentsPage />,
 };
 // Pages that are NOT in the menu: addresses relative to the role's home
 const EXTRA_ROUTES = {

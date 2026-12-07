@@ -1,4 +1,3 @@
-
 // =====================================================
 // frontend/src/api/client.js
 // The ONLY place where the frontend talks to the backend.
@@ -37,8 +36,14 @@ export class ApiError extends Error {
   }
 }
 
+// body     : data sent as JSON
+// formData : a FormData sent as is (file uploads). The browser sets the
+//            Content-Type itself, with the right boundary.
 // silent401: true = a 401 answer is expected (login, session check), do not trigger the handler
-export async function apiRequest(path, { method = "GET", body, signal, silent401 = false } = {}) {
+export async function apiRequest(
+  path,
+  { method = "GET", body, formData, signal, silent401 = false } = {}
+) {
   const headers = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (!SAFE_METHODS.has(method) && csrfToken) headers["X-CSRF-Token"] = csrfToken;
@@ -49,7 +54,7 @@ export async function apiRequest(path, { method = "GET", body, signal, silent401
       method,
       headers,
       credentials: "same-origin",
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: formData ?? (body !== undefined ? JSON.stringify(body) : undefined),
       signal,
     });
   } catch (error) {
@@ -70,7 +75,6 @@ export async function apiRequest(path, { method = "GET", body, signal, silent401
     }
     throw new ApiError(data?.message || "Request failed", response.status, data?.errors);
   }
-
   return data;
 }
 
@@ -81,6 +85,14 @@ export const api = {
   patch: (path, body, options) => apiRequest(path, { ...options, method: "PATCH", body }),
   delete: (path, options) => apiRequest(path, { ...options, method: "DELETE" }),
 };
+
+// Sends ONE file (multipart form, field "file")
+export function apiUpload(path, file, options = {}) {
+  const formData = new FormData();
+  formData.append("file", file);
+  return apiRequest(path, { ...options, method: "POST", formData });
+}
+
 // Downloads a file (Excel, PDF...). Returns a Blob.
 // The name of the saved file is chosen by the application, never by the server.
 export async function apiDownload(path) {

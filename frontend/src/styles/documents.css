@@ -1,0 +1,92 @@
+/* =====================================================
+   frontend/src/styles/documents.css
+   Document pages: file chooser, document cards, versions.
+   ===================================================== */
+
+/* ---------- File chooser with drag and drop ---------- */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  text-align: center;
+  background: var(--color-primary-softer);
+  border: 2px dashed var(--color-primary-border);
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.dropzone svg { color: var(--color-primary); }
+.dropzone.is-dragging { background: var(--color-primary-soft); border-color: var(--color-primary); }
+.dropzone--error { border-color: var(--color-danger); }
+.dropzone input[type="file"] { max-width: 100%; font: inherit; font-size: var(--fs-sm); }
+.dropzone input[type="file"]::file-selector-button {
+  margin-right: var(--space-3);
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dropzone__file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Document card ---------- */
+.doc-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.doc-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.doc-card__current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.doc-card__file { display: flex; align-items: flex-start; gap: var(--space-3); min-width: 0; overflow-wrap: anywhere; }
+.doc-card__file svg { flex-shrink: 0; color: var(--color-primary); margin-top: 0.15rem; }
+
+/* ---------- Versions ---------- */
+.version-list { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: var(--space-3) 0 0; list-style: none; }
+.version-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.version-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--fs-xs); color: var(--color-text-muted); }
+.version-history summary { cursor: pointer; font-weight: 600; color: var(--color-primary); }
+
+/* ---------- Dossier progress ---------- */
+.checklist { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.checklist__item { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); }
+.checklist__item.is-done { color: var(--color-success); font-weight: 600; }
+
+/* ---------- One supervised student (teacher page) ---------- */
+.student-dossier { display: flex; flex-direction: column; gap: var(--space-4); }
+.student-dossier__head h2 { overflow-wrap: anywhere; }

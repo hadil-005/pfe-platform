@@ -29,9 +29,11 @@ export const TEACHER_TABS = Object.freeze([
 export const STUDENT_PAGES = Object.freeze({
   applications: "/etudiant/candidatures",
   project: "/etudiant/projet",
+  documents: "/etudiant/documents",
 });
 export const TEACHER_PAGES = Object.freeze({
   subjects: "/enseignant/sujets",
   applications: "/enseignant/candidatures",
   students: "/enseignant/etudiants",
+  documents: "/enseignant/documents",
 });

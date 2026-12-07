@@ -69,10 +69,44 @@ const KNOWN_MESSAGES = {
   "Motivation too long.": "La motivation est trop longue (1500 caractères maximum).",
   "Too many rows to export. Refine the filters.":
     "Trop de lignes à exporter. Affinez les filtres (formation, groupe...).",
+     // Documents
+  "You do not have a definitive assignment yet.": "Vous n'avez pas encore de projet affecté.",
+  "The dossier is locked: a defense is already scheduled. Contact the administration.":
+    "Le dossier est verrouillé : une soutenance est déjà programmée. Contactez l'administration.",
+  "A document was already deposited and cannot be replaced.":
+    "Ce document a déjà été déposé et ne peut pas être remplacé.",
+  "The defense authorization must be deposited by your supervisor first.":
+    "L'autorisation de soutenance doit d'abord être déposée par votre encadrant.",
+  "The document was modified in the meantime. Reload and try again.":
+    "Le document a été modifié entre-temps. Rechargez la page et réessayez.",
+  "Another deposit of this document is in progress. Try again.":
+    "Un autre dépôt de ce document est en cours. Réessayez dans un instant.",
+  "No file received.": "Aucun fichier n'a été reçu.",
+  "The file is empty.": "Le fichier est vide.",
+  "File too large.": "Le fichier est trop volumineux.",
+  "Only one file is accepted.": "Un seul fichier est accepté à la fois.",
+  "Unexpected file field.": "Envoi invalide. Rechargez la page et réessayez.",
+  "Malformed upload.": "L'envoi a été interrompu ou est invalide. Réessayez.",
+  "This PDF file looks incomplete or corrupted.": "Ce fichier PDF semble incomplet ou corrompu.",
+  "This PDF contains active content (scripts) and cannot be accepted.":
+    "Ce PDF contient du contenu actif (scripts) et ne peut pas être accepté.",
+  "The file was rejected by the antivirus scan.": "Le fichier a été refusé par l'analyse antivirus.",
+  "The antivirus scan is unavailable. Please try again later.":
+    "L'analyse antivirus est momentanément indisponible. Réessayez plus tard.",
+  "This file failed its integrity check and cannot be delivered.":
+    "Ce fichier a échoué au contrôle d'intégrité et ne peut pas être délivré. Prévenez l'administration.",
+  "File not found.": "Fichier introuvable.",
+  "Cancel the defense before deleting a document of this dossier.":
+    "Annulez d'abord la soutenance avant de supprimer un document de ce dossier.",
+  "Comment too short.": "Le commentaire est trop court.",
 };
+
+
 
 // Messages that contain a changing part (a number, a field name...)
 const PATTERN_MESSAGES = [
+   [/unsupported file type/i, "Format non accepté : seuls les fichiers PDF sont acceptés."],
+  [/maximum of \d+ versions/i, "Ce document a atteint le nombre maximal de versions. Contactez l'administration."],
   [/at most \d+ subjects at the same time/i, "Vous avez atteint le nombre maximal de candidatures actives. Retirez-en une avant d'en déposer une nouvelle."],
   [/maximum of \d+ subjects/i, "Vous avez déjà atteint le nombre maximal de sujets pour cette année universitaire."],
   [/not allowed on a subject with the status/i, "Cette action n'est pas possible dans l'état actuel du sujet."],
@@ -93,6 +127,8 @@ const STATUS_MESSAGES = {
   429: "Trop de demandes. Réessayez dans quelques minutes.",
   500: "Erreur du serveur. Veuillez réessayer plus tard.",
   503: "Service momentanément indisponible. Veuillez réessayer plus tard.",
+  415: "Format de fichier non accepté : seuls les fichiers PDF sont acceptés.",
+  422: "Le fichier n'a pas pu être accepté.",
 };
 // -----------------------------------
 
