@@ -4,7 +4,8 @@ node_modules/
 .env 
 .env.*
 !.env.example
-# Uploaded documents: private data, never on GitHub backend/storage/ 
+# Uploaded documents: private data, never on GitHub
+backend/storage/
 # Build results and logs 
 dist/ 
 build/ 

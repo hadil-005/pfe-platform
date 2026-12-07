@@ -90,7 +90,7 @@ export function withSession({ agent, csrf }) {
     get: (url) => safe(agent.get(url)),
     post: (url, body) => unsafe(agent.post(url), body),
     patch: (url, body) => unsafe(agent.patch(url), body),
-    delete: (url) => unsafe(agent.delete(url)),
+    delete: (url, body) => unsafe(agent.delete(url), body),
   };
 }
 

@@ -1,0 +1,124 @@
+
+# =====================================================
+# Day 18 manual tests — Document workflow
+# Backend running, after npm run seed.
+#
+# Before testing:
+# Amine must be assigned to Karim's fraud subject.
+# =====================================================
+
+@baseUrl = http://localhost:5000/api
+@origin = http://localhost:5173
+
+# Real PDF file
+@pdf = C:/Users/TECHMATE DZ/Downloads/assignment_1.pdf
+
+# Fake PDF test: this must be a TEXT file, not a real PDF
+@fakePdf = C:/Users/TECHMATE DZ/Downloads/fake.txt
+
+### 1) Login as teacher Karim
+# @name teacherLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{
+  "email": "k.benali@univ.test",
+  "password": "Pfe@Dev2026!Test"
+}
+
+### 2) Get my students' dossiers
+# @name dossiers
+GET {{baseUrl}}/teacher/dossiers
+Origin: {{origin}}
+
+### 3) Deposit defense authorization
+# Expected: 201, authorization = "present"
+POST {{baseUrl}}/teacher/dossiers/{{dossiers.response.body.$.items[0].assignmentId}}/authorization
+Origin: {{origin}}
+X-CSRF-Token: {{teacherLogin.response.body.csrfToken}}
+Content-Type: multipart/form-data; boundary=----PfeBoundary
+
+------PfeBoundary
+Content-Disposition: form-data; name="file"; filename="autorisation.pdf"
+Content-Type: application/pdf
+
+< {{pdf}}
+------PfeBoundary--
+
+### 4) Reject a fake PDF
+# Expected: 415 Unsupported Media Type
+POST {{baseUrl}}/teacher/dossiers/{{dossiers.response.body.$.items[0].assignmentId}}/authorization
+Origin: {{origin}}
+X-CSRF-Token: {{teacherLogin.response.body.csrfToken}}
+Content-Type: multipart/form-data; boundary=----PfeBoundary
+
+------PfeBoundary
+Content-Disposition: form-data; name="file"; filename="fake.pdf"
+Content-Type: application/pdf
+
+< {{fakePdf}}
+------PfeBoundary--
+
+### 5) Login as student Amine
+# @name studentLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{
+  "email": "amine.cherif@etu.univ.test",
+  "password": "Pfe@Dev2026!Test"
+}
+
+### 6) Get my dossier
+# @name myDossier
+GET {{baseUrl}}/student/dossier
+Origin: {{origin}}
+
+### 7) Deposit final thesis
+# Expected: 201
+POST {{baseUrl}}/student/dossier/final_thesis
+Origin: {{origin}}
+X-CSRF-Token: {{studentLogin.response.body.csrfToken}}
+Content-Type: multipart/form-data; boundary=----PfeBoundary
+
+------PfeBoundary
+Content-Disposition: form-data; name="file"; filename="memoire.pdf"
+Content-Type: application/pdf
+
+< {{pdf}}
+------PfeBoundary--
+
+### 8) Deposit plagiarism report
+# Expected: 201 and complete = true
+POST {{baseUrl}}/student/dossier/plagiarism_report
+Origin: {{origin}}
+X-CSRF-Token: {{studentLogin.response.body.csrfToken}}
+Content-Type: multipart/form-data; boundary=----PfeBoundary
+
+------PfeBoundary
+Content-Disposition: form-data; name="file"; filename="plagiat.pdf"
+Content-Type: application/pdf
+
+< {{pdf}}
+------PfeBoundary--
+
+### 9) Download my thesis
+# Download the final thesis to verify its integrity.
+GET {{baseUrl}}/documents/6b15f53616d9d92336ecddec/download
+Origin: {{origin}}
+
+### 10) Student cannot deposit teacher's document
+# Expected: 400 Bad Request
+POST {{baseUrl}}/student/dossier/defense_authorization
+Origin: {{origin}}
+X-CSRF-Token: {{studentLogin.response.body.csrfToken}}
+Content-Type: multipart/form-data; boundary=----PfeBoundary
+
+------PfeBoundary
+Content-Disposition: form-data; name="file"; filename="x.pdf"
+Content-Type: application/pdf
+
+< {{pdf}}
+------PfeBoundary--

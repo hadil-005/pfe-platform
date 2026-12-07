@@ -42,6 +42,9 @@ export const PERMISSIONS = Object.freeze({
   "document:upload-student": [STUDENT],
   "document:read": [ADMIN, TEACHER, STUDENT], // ownership always checked
   "document:upload-defense-report": [ADMIN, TEACHER], // teacher = jury president only
+  "document:delete": [ADMIN],                  // an administrator removes a document (with a reason)
+  "dossier:read-own": [STUDENT],               // my own dossier
+  "dossier:read-supervised": [TEACHER],        // the dossiers of the students I supervise
 
   // ----- Defenses and dashboard (Days 21-25) -----
   "defense:schedule": [ADMIN],
