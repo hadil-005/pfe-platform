@@ -36,6 +36,8 @@ import TeacherStudentsPage from "./pages/teacher/TeacherStudentsPage.jsx";
 import AdminAssignmentsPage from "./pages/admin/AdminAssignmentsPage.jsx";
 import MyDocumentsPage from "./pages/student/MyDocumentsPage.jsx";
 import TeacherDocumentsPage from "./pages/teacher/TeacherDocumentsPage.jsx";
+import NotificationsPage from "./pages/NotificationsPage.jsx";
+import AdminDossiersPage from "./pages/admin/AdminDossiersPage.jsx";
 // ---------- REAL PAGES ----------
 // Pages that are in the menu: address -> page
 const REAL_PAGES = {
@@ -51,6 +53,7 @@ const REAL_PAGES = {
   "/admin/affectations": <AdminAssignmentsPage />,
   "/enseignant/documents": <TeacherDocumentsPage />,
   "/etudiant/documents": <MyDocumentsPage />,
+  "/admin/dossiers": <AdminDossiersPage />,
 };
 // Pages that are NOT in the menu: addresses relative to the role's home
 const EXTRA_ROUTES = {
@@ -58,13 +61,16 @@ const EXTRA_ROUTES = {
     { path: "sujets/nouveau", element: <SubjectFormPage mode="create" /> },
     { path: "sujets/:id", element: <SubjectDetailPage /> },
     { path: "sujets/:id/modifier", element: <SubjectFormPage mode="edit" /> },
+    { path: "notifications", element: <NotificationsPage /> },
   ],
   admin: [
     { path: "sujets/:id", element: <AdminSubjectReviewPage /> },
+    { path: "notifications", element: <NotificationsPage /> },
   ],
-  student: [   
-    { path: "catalogue/:id", element: <CatalogueDetailPage /> },  
-  ]
+  student: [
+    { path: "catalogue/:id", element: <CatalogueDetailPage /> },
+    { path: "notifications", element: <NotificationsPage /> },
+  ],
 };
 // --------------------------------
 

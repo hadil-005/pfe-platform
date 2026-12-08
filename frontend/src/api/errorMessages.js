@@ -99,6 +99,10 @@ const KNOWN_MESSAGES = {
   "Cancel the defense before deleting a document of this dossier.":
     "Annulez d'abord la soutenance avant de supprimer un document de ce dossier.",
   "Comment too short.": "Le commentaire est trop court.",
+  "A reminder was already sent recently for this dossier.":
+    "Un rappel a déjà été envoyé récemment pour ce dossier (un par jour).",
+  "This dossier is already complete.": "Ce dossier est déjà complet.",
+  "The person to remind has no active account.": "La personne à relancer n'a pas de compte actif.",
 };
 
 

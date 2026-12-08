@@ -17,7 +17,7 @@ import { Subject } from "../models/index.js";
 import { AppError } from "../utils/AppError.js";
 import { logAudit } from "../utils/audit.js";
 import { assertTeacherOwns } from "../utils/ownership.js";
-
+import { notifySubjectTransition } from "./notificationEvents.service.js";
 // ---------- CONFIGURATION ----------
 // The ONLY fields a teacher can write (everything else is decided by the server)
 const EDITABLE_FIELDS = [
@@ -256,5 +256,6 @@ export async function transitionSubject(actor, subjectId, action, { comment } = 
     resourceType: "subject", resourceId: subject._id,
     details: { from: subject.status, to: rule.to },
   });
+  await notifySubjectTransition({ action, subject: updated });
   return updated;
 }

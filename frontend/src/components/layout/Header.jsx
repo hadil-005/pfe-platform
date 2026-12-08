@@ -8,6 +8,7 @@ import { Menu, X, LogOut } from "lucide-react";
 import Button from "../ui/Button.jsx";
 import Logo from "./Logo.jsx";
 import { APP_CONFIG, ROLE_LABELS } from "../../config/app.js";
+import NotificationBell from "../notifications/dossiers/NotificationBell.jsx";
 
 // "Karim Benali" -> "KB"
 function getInitials(name = "") {
@@ -39,7 +40,7 @@ export default function Header({ user, sidebarOpen, onToggleSidebar, onLogout })
       </Link>
 
       <div className="app-header__spacer" />
-
+      <NotificationBell role={user.role} />
       <div className="user-chip">
         <span className="avatar" aria-hidden="true">{getInitials(user.displayName)}</span>
         <span className="user-chip__text">

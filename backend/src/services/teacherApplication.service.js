@@ -20,7 +20,7 @@ import { AppError } from "../utils/AppError.js";
 import { logAudit } from "../utils/audit.js";
 import { assertTeacherOwns } from "../utils/ownership.js";
 import { takenPlacesBySubject } from "./places.service.js";
-
+import { notifyApplicationDecision } from "./notificationEvents.service.js";
 // ---------- CONFIGURATION ----------
 const YEAR = RULES.CURRENT_ACADEMIC_YEAR;
 // Subjects that can have applications (a closed subject keeps its history)
@@ -249,6 +249,8 @@ export async function acceptApplication(user, applicationId, { comment } = {}, r
     req, actor: user, action: "application.accept", outcome: "success",
     resourceType: "application", resourceId: application._id,
   });
+
+  await notifyApplicationDecision({ application, accepted: true });
   return loadView(application._id);
 }
 
@@ -285,6 +287,8 @@ export async function refuseApplication(user, applicationId, { comment } = {}, r
     req, actor: user, action: "application.refuse", outcome: "success",
     resourceType: "application", resourceId: application._id,
   });
+
+  await notifyApplicationDecision({ application, accepted: false });
   return loadView(application._id);
 }
 

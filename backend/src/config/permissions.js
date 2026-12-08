@@ -45,6 +45,10 @@ export const PERMISSIONS = Object.freeze({
   "document:delete": [ADMIN],                  // an administrator removes a document (with a reason)
   "dossier:read-own": [STUDENT],               // my own dossier
   "dossier:read-supervised": [TEACHER],        // the dossiers of the students I supervise
+  // ----- Dossier tracking and notifications (Day 20) -----
+  "dossier:read-all": [ADMIN],
+  "dossier:remind": [ADMIN],
+  "notification:read-own": [ADMIN, TEACHER, STUDENT], // each user reads only HIS notifications
 
   // ----- Defenses and dashboard (Days 21-25) -----
   "defense:schedule": [ADMIN],

@@ -16,6 +16,7 @@ import { Application, Assignment, Subject } from "../models/index.js";
 import { AppError } from "../utils/AppError.js";
 import { logAudit } from "../utils/audit.js";
 import { assertStudentOwns } from "../utils/ownership.js";
+import { notifyApplicationReceived } from "./notificationEvents.service.js";
 
 // ---------- CONFIGURATION ----------
 const YEAR = RULES.CURRENT_ACADEMIC_YEAR;
@@ -101,7 +102,7 @@ export async function createApplication(user, { subjectId, motivation }, req) {
   // 1) The subject must be visible to students (validated, current year)
   const subject = await Subject.findOne({
     _id: subjectId, academicYear: YEAR, status: SUBJECT_STATUS.VALIDATED,
-  }).select("title maxStudents");
+  }).select("title maxStudents teacher");
   if (!subject) throw new AppError("Resource not found.", 404);
 
   // 2) A student with a definitive assignment cannot apply anymore
@@ -152,6 +153,9 @@ export async function createApplication(user, { subjectId, motivation }, req) {
         resourceType: "application", resourceId: application._id,
         details: { subject: String(subject._id), reactivated: Boolean(existing) },
       });
+            if (!existing) {
+        await notifyApplicationReceived({ student: user.student, subject });
+      }
       return loadWithSubject(application._id);
     } catch (error) {
       if (error.code === 11000) {
@@ -188,9 +192,12 @@ export async function withdrawApplication(user, applicationId, req) {
   );
   if (!updated) throw new AppError("The application was modified in the meantime. Reload and try again.", 409);
 
-  await logAudit({
+    await logAudit({
     req, actor: user, action: "application.withdraw", outcome: "success",
     resourceType: "application", resourceId: application._id,
   });
+
   return loadWithSubject(application._id);
+
+
 }

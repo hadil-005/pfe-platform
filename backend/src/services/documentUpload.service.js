@@ -1,15 +1,7 @@
+
 // =====================================================
 // backend/src/services/documentUpload.service.js
 // Depositing a document (first version or replacement) and deleting it.
-//
-// Depositing is done in two steps, for two reasons:
-//  1) buildUploadContext() runs BEFORE the file is read from the request:
-//     a person who may not deposit never makes the server receive 25 MB.
-//  2) storeDocumentVersion() then validates the file (upload pipeline of
-//     Day 17), writes it, and records the new version.
-//
-// A new version is added only if "currentVersion" is still the one that was
-// read: two simultaneous replacements cannot both create version N+1.
 // =====================================================
 
 import { DOCUMENT_RULES } from "../config/documents.js";
@@ -19,6 +11,10 @@ import { logAudit } from "../utils/audit.js";
 import { computeUploadState, isDefenseScheduled } from "./dossier.service.js";
 import { deleteFile } from "./fileStorage.service.js";
 import { processUpload } from "./upload.service.js";
+import {
+  notifyDocumentDeposited,
+  notifyDocumentRemoved,
+} from "./notificationEvents.service.js";
 
 // ---------- CONFIGURATION ----------
 const BLOCKED_MESSAGES = {
@@ -35,6 +31,7 @@ export async function buildUploadContext({ user, assignment, type, req }) {
     DocumentFile.find({ assignment: assignment._id }),
     isDefenseScheduled(assignment._id),
   ]);
+
   const document = documents.find((item) => item.type === type) ?? null;
 
   const state = computeUploadState({ type, document, documents, locked });
@@ -46,6 +43,7 @@ export async function buildUploadContext({ user, assignment, type, req }) {
     });
     throw new AppError(BLOCKED_MESSAGES[state.reason], 409);
   }
+
   return { assignment, type, document };
 }
 
@@ -55,7 +53,8 @@ export async function storeDocumentVersion({ context, file, user, req }) {
   const audit = (outcome, details) =>
     logAudit({
       req, actor: user, action: "document.upload", outcome,
-      resourceType: "assignment", resourceId: assignment._id, details: { type, ...details },
+      resourceType: "assignment", resourceId: assignment._id,
+      details: { type, ...details },
     });
 
   // The dossier may have been locked while the file was arriving
@@ -86,6 +85,7 @@ export async function storeDocumentVersion({ context, file, user, req }) {
 
   try {
     let saved;
+
     if (!document) {
       saved = await DocumentFile.create({
         assignment: assignment._id,
@@ -103,11 +103,22 @@ export async function storeDocumentVersion({ context, file, user, req }) {
         { $push: { versions: entry }, $set: { currentVersion: entry.versionNumber } },
         { new: true, runValidators: true }
       );
-      if (!saved) throw new AppError("The document was modified in the meantime. Reload and try again.", 409);
+
+      if (!saved) {
+        throw new AppError("The document was modified in the meantime. Reload and try again.", 409);
+      }
     }
 
     await audit("success", {
-      version: entry.versionNumber, sizeBytes: entry.sizeBytes, replaced: Boolean(document),
+      version: entry.versionNumber,
+      sizeBytes: entry.sizeBytes,
+      replaced: Boolean(document),
+    });
+
+    await notifyDocumentDeposited({
+      assignment,
+      type,
+      replaced: Boolean(document),
     });
     return saved;
   } catch (error) {
@@ -115,9 +126,11 @@ export async function storeDocumentVersion({ context, file, user, req }) {
     await deleteFile(upload.storedName).catch((cleanupError) =>
       console.error("[DOCUMENT] Could not remove an orphan file:", cleanupError.message)
     );
+
     if (error.code === 11000) {
       throw new AppError("Another deposit of this document is in progress. Try again.", 409);
     }
+
     throw error;
   }
 }
@@ -132,10 +145,12 @@ export async function deleteDocument({ admin, documentId, comment, req }) {
       req, actor: admin, action: "document.delete", outcome: "failure",
       resourceType: "document", resourceId: document._id, details: { reason: "locked" },
     });
+
     throw new AppError("Cancel the defense before deleting a document of this dossier.", 409);
   }
 
   await DocumentFile.deleteOne({ _id: document._id });
+
   for (const version of document.versions) {
     await deleteFile(version.storedFileName).catch((error) =>
       console.error("[DOCUMENT] Could not remove a file:", error.message)
@@ -147,4 +162,6 @@ export async function deleteDocument({ admin, documentId, comment, req }) {
     resourceType: "document", resourceId: document._id,
     details: { type: document.type, versions: document.versions.length, comment },
   });
+
+  await notifyDocumentRemoved({ document });
 }
