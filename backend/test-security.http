@@ -1,0 +1,2 @@
+GET http://localhost:5000/api/admin/rooms
+Cookie: pfe_sid=T5bZL7aTF-7PMH-MnhkqYu4swQzzKt8QoUlSWTYTIGs

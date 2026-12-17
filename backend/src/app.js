@@ -5,6 +5,7 @@
 // =====================================================
 
 import express from "express";
+import adminResourcesRoutes from "./routes/adminResources.routes.js";
 import teacherSubjectsRoutes from "./routes/teacherSubjects.routes.js";
 import adminSubjectsRoutes from "./routes/adminSubjects.routes.js";
 import cookieParser from "cookie-parser";
@@ -85,6 +86,7 @@ app.use("/api/documents", documentsRoutes);
 app.use("/api/admin/documents", adminDocumentsRoutes);
 app.use("/api/notifications", notificationsRoutes);
 app.use("/api/admin/dossiers", adminDossiersRoutes);
+app.use("/api/admin", adminResourcesRoutes);
 // ---------- ERRORS (must stay LAST) ----------
 app.use(notFoundHandler);
 app.use(errorHandler);

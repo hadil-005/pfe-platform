@@ -52,6 +52,7 @@ export const PERMISSIONS = Object.freeze({
 
   // ----- Defenses and dashboard (Days 21-25) -----
   "defense:schedule": [ADMIN],
+  "resource:manage": [ADMIN], // rooms, time slots, jury eligibility
   "defense:read": [ADMIN, TEACHER, STUDENT],
   "dashboard:view": [ADMIN],
 });

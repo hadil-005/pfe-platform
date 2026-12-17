@@ -103,13 +103,27 @@ const KNOWN_MESSAGES = {
     "Un rappel a déjà été envoyé récemment pour ce dossier (un par jour).",
   "This dossier is already complete.": "Ce dossier est déjà complet.",
   "The person to remind has no active account.": "La personne à relancer n'a pas de compte actif.",
+  // Defense resources
+  "A room with this name already exists.": "Une salle porte déjà ce nom.",
+  "This room is used by defenses. Deactivate it instead of deleting it.":
+    "Cette salle est utilisée par des soutenances : désactivez-la au lieu de la supprimer.",
+  "A time slot overlaps with this one.": "Ce créneau chevauche un créneau existant.",
+  "This time slot is used by defenses. Deactivate it instead of deleting it.":
+    "Ce créneau est utilisé par des soutenances : désactivez-le au lieu de le supprimer.",
+  "The end time must be after the start time.": "L'heure de fin doit être après l'heure de début.",
+  "A president must be eligible as a jury member.":
+    "Un président de jury doit aussi pouvoir être membre de jury.",
+  "Invalid time (use HH:MM).": "Heure invalide (format HH:MM).",
 };
+
+
 
 
 
 // Messages that contain a changing part (a number, a field name...)
 const PATTERN_MESSAGES = [
-   [/unsupported file type/i, "Format non accepté : seuls les fichiers PDF sont acceptés."],
+  [/hours cannot be changed/i, "Ce créneau est utilisé par des soutenances : ses horaires ne peuvent plus être modifiés. Créez un nouveau créneau."],
+  [/unsupported file type/i, "Format non accepté : seuls les fichiers PDF sont acceptés."],
   [/maximum of \d+ versions/i, "Ce document a atteint le nombre maximal de versions. Contactez l'administration."],
   [/at most \d+ subjects at the same time/i, "Vous avez atteint le nombre maximal de candidatures actives. Retirez-en une avant d'en déposer une nouvelle."],
   [/maximum of \d+ subjects/i, "Vous avez déjà atteint le nombre maximal de sujets pour cette année universitaire."],
@@ -117,6 +131,7 @@ const PATTERN_MESSAGES = [
   [/is too short/i, "Un des champs est trop court. Vérifiez le formulaire."],
   [/too long/i, "Un des champs est trop long. Vérifiez le formulaire."],
   [/at least \d+ characters/i, "Le mot de passe est trop court."],
+ 
 ];
 
 // When the message is unknown, we fall back on the HTTP status
