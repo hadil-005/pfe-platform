@@ -22,9 +22,10 @@ export async function resetDatabase() {
   if (!name.endsWith("_test")) {
     throw new Error(`Refusing to wipe database "${name}": it is not a test database.`);
   }
+
   const modelNames = mongoose.modelNames();
-  await Promise.all(modelNames.map((m) => mongoose.model(m).init()));
   await mongoose.connection.dropDatabase();
+
   for (const modelName of modelNames) {
     const model = mongoose.model(modelName);
     await model.createCollection();

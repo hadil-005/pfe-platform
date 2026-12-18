@@ -31,6 +31,9 @@ import documentsRoutes from "./routes/documents.routes.js";
 import adminDocumentsRoutes from "./routes/adminDocuments.routes.js";
 import notificationsRoutes from "./routes/notifications.routes.js";
 import adminDossiersRoutes from "./routes/adminDossiers.routes.js";
+import adminDefensesRoutes from "./routes/adminDefenses.routes.js";
+import studentDefenseRoutes from "./routes/studentDefense.routes.js";
+import teacherDefensesRoutes from "./routes/teacherDefenses.routes.js";
 // ---------- CONFIGURATION ----------
 const APP_NAME = "PFE Platform API";
 const BODY_SIZE_LIMIT = "100kb"; // refuse huge JSON bodies
@@ -87,9 +90,13 @@ app.use("/api/admin/documents", adminDocumentsRoutes);
 app.use("/api/notifications", notificationsRoutes);
 app.use("/api/admin/dossiers", adminDossiersRoutes);
 app.use("/api/admin", adminResourcesRoutes);
+app.use("/api/admin/defenses", adminDefensesRoutes);
+app.use("/api/student/defense", studentDefenseRoutes);
+app.use("/api/teacher/defenses", teacherDefensesRoutes);
 // ---------- ERRORS (must stay LAST) ----------
 app.use(notFoundHandler);
 app.use(errorHandler);
+
 
 
 export default app;

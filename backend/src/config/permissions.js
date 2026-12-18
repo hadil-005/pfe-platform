@@ -52,6 +52,8 @@ export const PERMISSIONS = Object.freeze({
 
   // ----- Defenses and dashboard (Days 21-25) -----
   "defense:schedule": [ADMIN],
+  "defense:read-own": [STUDENT],        // my own defense
+  "defense:read-involved": [TEACHER],   // defenses where I am supervisor or jury member
   "resource:manage": [ADMIN], // rooms, time slots, jury eligibility
   "defense:read": [ADMIN, TEACHER, STUDENT],
   "dashboard:view": [ADMIN],

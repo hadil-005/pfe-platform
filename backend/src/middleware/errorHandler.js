@@ -42,6 +42,8 @@ export function errorHandler(err, req, res, next) {
   }
 
   const body = { status: "error", message };
+  // Structured details of an error we raised ourselves (e.g. scheduling conflicts)
+  if (err.isOperational && err.details !== undefined) body.details = err.details;
 
   // The error detail is shown ONLY in development, never in production
   if (!env.isProduction && statusCode >= 500) {

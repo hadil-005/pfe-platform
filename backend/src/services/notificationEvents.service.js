@@ -13,6 +13,7 @@ import {
   createNotifications, findAdminUserIds, findStudentUserIds, findTeacherUserIds, safely,
 } from "./notification.service.js";
 import { Teacher } from "../models/index.js";
+import { Defense } from "../models/index.js";
 
 // ---------- TEXTS ----------
 export const DOCUMENT_LABELS_FR = Object.freeze({
@@ -149,4 +150,68 @@ export const notifyDocumentRemoved = ({ document }) =>
     };
     await createNotifications(await findStudentUserIds(document.student), { ...base, link: "/etudiant/documents" });
     await createNotifications(await findTeacherUserIds(document.supervisor), { ...base, link: "/enseignant/documents" });
+  });
+  // ---------- Defenses ----------
+const DAY_FORMAT = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
+const JURY_ROLE_LABELS = { president: "président du jury", member: "membre du jury" };
+
+// kind: "scheduled" | "updated" | "cancelled"
+// The student, the supervisor and every jury member are told (date, hours, place).
+export const notifyDefenseChange = ({ defenseId, kind }) =>
+  safely(async () => {
+    const defense = await Defense.findById(defenseId)
+      .populate("student", "firstName lastName")
+      .populate("timeSlot", "startTime endTime")
+      .populate("room", "name")
+      .populate("jury.teacher", "firstName lastName")
+      .lean();
+    if (!defense || !defense.student) return;
+
+    const day = DAY_FORMAT.format(defense.date);
+    const hours = defense.timeSlot ? `de ${defense.timeSlot.startTime} à ${defense.timeSlot.endTime}` : "";
+    const place = defense.room ? ` Lieu : ${defense.room.name}.` : "";
+    const studentName = fullName(defense.student);
+
+    const texts = {
+      scheduled: {
+        title: "Soutenance programmée",
+        student: `Votre soutenance de PFE est programmée le ${day}, ${hours}.${place}`,
+        teacher: `La soutenance de ${studentName} est programmée le ${day}, ${hours}.${place}`,
+      },
+      updated: {
+        title: "Soutenance modifiée",
+        student: `Votre soutenance de PFE a été modifiée : elle aura lieu le ${day}, ${hours}.${place}`,
+        teacher: `La soutenance de ${studentName} a été modifiée : elle aura lieu le ${day}, ${hours}.${place}`,
+      },
+      cancelled: {
+        title: "Soutenance annulée",
+        student: `Votre soutenance de PFE prévue le ${day} a été annulée.`,
+        teacher: `La soutenance de ${studentName} prévue le ${day} a été annulée.`,
+      },
+    };
+    const text = texts[kind];
+    if (!text) return;
+    const base = { type: `defense_${kind}`, title: text.title, reference: String(defense._id) };
+
+    await createNotifications(await findStudentUserIds(defense.student._id), {
+      ...base, message: text.student, link: "/etudiant/soutenance",
+    });
+
+    // One notification per teacher, with all his roles
+    const roles = new Map();
+    const addRole = (teacherId, label) => {
+      const key = String(teacherId);
+      roles.set(key, [...(roles.get(key) ?? []), label]);
+    };
+    addRole(defense.supervisor, "encadrant");
+    for (const member of defense.jury) {
+      if (member.teacher) addRole(member.teacher._id, JURY_ROLE_LABELS[member.role]);
+    }
+    for (const [teacherId, labels] of roles) {
+      await createNotifications(await findTeacherUserIds(teacherId), {
+        ...base,
+        message: kind === "cancelled" ? text.teacher : `${text.teacher} Votre rôle : ${labels.join(", ")}.`,
+        link: "/enseignant/soutenances",
+      });
+    }
   });
