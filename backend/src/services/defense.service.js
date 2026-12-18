@@ -569,3 +569,9 @@ export async function listTeacherDefenses(user) {
   for (const defense of [...asSupervisor, ...asJury]) unique.set(String(defense._id), defense);
   return [...unique.values()].sort(compareDefenses).map((defense) => toTeacherDefenseView(defense, teacherId));
 }
+// One defense, for the edit form
+export async function getDefenseForAdmin(defenseId) {
+  const defense = await loadDefense(defenseId);
+  if (!defense) throw new AppError("Resource not found.", 404);
+  return toAdminDefenseView(defense);
+}

@@ -11,7 +11,8 @@
     "db:check": "node src/seed/checkConstraints.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "upload:demo": "node src/scripts/uploadDemo.js"
+    "upload:demo": "node src/scripts/uploadDemo.js",
+    "seed:demo": "node src/seed/seedDemoDossiers.js"
   },
   "keywords": [],
   "author": "",

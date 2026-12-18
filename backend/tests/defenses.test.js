@@ -667,3 +667,18 @@ describe("Audit trail", () => {
     expect(String(find("defense.schedule", "success")[0].actor)).toBe(String(fx.admin._id));
   });
 });
+describe("One defense (edit form)", () => {
+  it("returns one defense to the administrator, and refuses anybody else", async () => {
+    const [assignment] = await makeTwoAssignments();
+    const created = (await schedule(assignment)).body.defense;
+
+    const res = await admin.get(`${BASE}/${created.id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.defense).toEqual(created);
+
+    expect((await admin.get(`${BASE}/aaaaaaaaaaaaaaaaaaaaaaaa`)).status).toBe(404);
+    expect((await admin.get(`${BASE}/not-an-id`)).status).toBe(400);
+    const teacher = withSession(await loginAs(fx.teacherUser.email));
+    expect((await teacher.get(`${BASE}/${created.id}`)).status).toBe(403);
+  });
+});

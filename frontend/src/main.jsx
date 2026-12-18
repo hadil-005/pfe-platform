@@ -18,6 +18,7 @@ import "./styles/catalogue.css";
 import "./styles/applications.css";
 import App from "./App.jsx";
 import AuthProvider from "./context/AuthProvider.jsx";
+import "./styles/defenses.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

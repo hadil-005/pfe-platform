@@ -20,8 +20,9 @@ import {
 } from "../validators/defense.validators.js";
 import {
   scheduleDefense, updateDefense, cancelDefense, listDefenses,
-  listSchedulableAssignments, getAvailability,
+  listSchedulableAssignments, getAvailability, getDefenseForAdmin,
 } from "../services/defense.service.js";
+
 
 const router = Router();
 const guard = protect("defense:schedule");
@@ -36,6 +37,9 @@ router.get("/schedulable", ...guard, async (req, res) => {
 
 router.get("/availability", ...guard, validate(availabilityQuerySchema, "query"), async (req, res) => {
   res.json({ status: "ok", ...(await getAvailability(req.valid.query)) });
+});
+router.get("/:id", ...guard, validate(idParamSchema, "params"), async (req, res) => {
+  res.json({ status: "ok", defense: await getDefenseForAdmin(req.valid.params.id) });
 });
 
 router.post("/", ...guard, validate(scheduleDefenseSchema), async (req, res) => {

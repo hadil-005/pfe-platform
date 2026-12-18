@@ -21,8 +21,8 @@ export default function SelectField({ label, error, hint, options, ...selectProp
         aria-describedby={describedBy}
         {...selectProps}
       >
-        {options.map(({ value, label: optionLabel }) => (
-          <option key={value} value={value}>{optionLabel}</option>
+         {options.map(({ value, label: optionLabel, disabled }) => (
+          <option key={value} value={value} disabled={disabled}>{optionLabel}</option>
         ))}
       </select>
       {hint && <p id={hintId} className="field__hint">{hint}</p>}

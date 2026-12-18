@@ -29,3 +29,13 @@ export function formatFileSize(bytes) {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
   return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} Mo`;
 }
+const DAY_FULL = new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeZone: "UTC" });
+const DAY_MEDIUM = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "UTC" });
+
+// "2027-06-15" -> "mardi 15 juin 2027" (or "15 juin 2027" with full: false)
+export function formatDayText(text, { full = true } = {}) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text ?? "")) return "";
+  const date = new Date(`${text}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return "";
+  return (full ? DAY_FULL : DAY_MEDIUM).format(date);
+}

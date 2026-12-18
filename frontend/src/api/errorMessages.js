@@ -114,6 +114,34 @@ const KNOWN_MESSAGES = {
   "A president must be eligible as a jury member.":
     "Un président de jury doit aussi pouvoir être membre de jury.",
   "Invalid time (use HH:MM).": "Heure invalide (format HH:MM).",
+   // Defenses
+  "Scheduling conflict.": "Conflit de planning : certaines ressources ne sont pas disponibles (voir le détail ci-dessous).",
+  "This student already has a scheduled defense.": "Cet étudiant a déjà une soutenance programmée.",
+  "The dossier is incomplete: the three mandatory documents must be deposited before scheduling.":
+    "Le dossier est incomplet : les trois documents obligatoires doivent être déposés avant la programmation.",
+  "The defense date cannot be in the past.": "La date de soutenance ne peut pas être dans le passé.",
+  "The defense date is too far in the future.": "La date de soutenance est trop éloignée.",
+  "Defenses cannot be scheduled on this day of the week.":
+    "Les soutenances ne peuvent pas être programmées ce jour de la semaine.",
+  "This room is not available.": "Cette salle n'est pas disponible.",
+  "This time slot is not available.": "Ce créneau n'est pas disponible.",
+  "The president must be one of the jury members.": "Le président doit faire partie des membres du jury.",
+  "A jury member was not found.": "Un membre du jury est introuvable.",
+  "A selected teacher is not authorized to sit on a jury.":
+    "Un des enseignants choisis n'est pas autorisé à siéger dans un jury.",
+  "The selected president is not authorized to preside a jury.":
+    "L'enseignant choisi n'est pas autorisé à présider un jury.",
+  "The supervisor cannot be a member of the jury of his own student.":
+    "L'encadrant ne peut pas faire partie du jury de son propre étudiant.",
+  "The supervisor must be a member of the jury.": "L'encadrant doit faire partie du jury.",
+  "Only a scheduled defense can be modified.": "Seule une soutenance programmée peut être modifiée.",
+  "Only a scheduled defense can be cancelled.": "Seule une soutenance programmée peut être annulée.",
+  "The defense was modified in the meantime. Reload and try again.":
+    "La soutenance a été modifiée entre-temps. Rechargez la page et réessayez.",
+  "Invalid date.": "Date invalide.",
+  "Jury members must be different.": "Les membres du jury doivent être différents.",
+  "Notes too long.": "Les remarques sont trop longues (1000 caractères maximum).",
+  "The start date must not be after the end date.": "La date de début ne peut pas être après la date de fin.",
 };
 
 
@@ -122,6 +150,7 @@ const KNOWN_MESSAGES = {
 
 // Messages that contain a changing part (a number, a field name...)
 const PATTERN_MESSAGES = [
+  [/jury must have \d+ (different teachers|members)/i, "Le jury doit comporter 3 enseignants différents."],
   [/hours cannot be changed/i, "Ce créneau est utilisé par des soutenances : ses horaires ne peuvent plus être modifiés. Créez un nouveau créneau."],
   [/unsupported file type/i, "Format non accepté : seuls les fichiers PDF sont acceptés."],
   [/maximum of \d+ versions/i, "Ce document a atteint le nombre maximal de versions. Contactez l'administration."],

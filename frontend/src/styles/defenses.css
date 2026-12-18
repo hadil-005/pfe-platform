@@ -1,0 +1,14 @@
+/* =====================================================
+   frontend/src/styles/defenses.css
+   Defense pages: jury list, conflicts, defense cards.
+   ===================================================== */
+
+.jury-list { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.jury-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+.conflict-list { margin: var(--space-2) 0 0; padding-left: 1.2rem; }
+
+.defense-card { display: flex; flex-direction: column; gap: var(--space-3); }
+.defense-card__when { display: flex; flex-direction: column; gap: var(--space-1); }
+.defense-card__date { font-size: var(--fs-xl); font-weight: 700; color: var(--color-primary); text-transform: capitalize; }
+.defense-card__roles { display: flex; flex-wrap: wrap; gap: var(--space-2); }

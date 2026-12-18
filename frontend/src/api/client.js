@@ -28,11 +28,12 @@ export function setUnauthorizedHandler(handler) {
 }
 
 export class ApiError extends Error {
-  constructor(message, status, fieldErrors = []) {
+  constructor(message, status, fieldErrors = [], details = null) {
     super(message);
     this.name = "ApiError";
     this.status = status;           // HTTP status (0 = server unreachable)
     this.fieldErrors = fieldErrors; // validation errors per field, if any
+    this.details = details;         // structured details from the server (e.g. scheduling conflicts)
   }
 }
 
@@ -73,7 +74,7 @@ export async function apiRequest(
     if (response.status === 401 && !silent401 && unauthorizedHandler) {
       unauthorizedHandler();
     }
-    throw new ApiError(data?.message || "Request failed", response.status, data?.errors);
+    throw new ApiError(data?.message || "Request failed", response.status, data?.errors, data?.details);
   }
   return data;
 }
@@ -114,7 +115,7 @@ export async function apiDownload(path) {
       // not JSON: data stays null
     }
     if (response.status === 401 && unauthorizedHandler) unauthorizedHandler();
-    throw new ApiError(data?.message || "Request failed", response.status, data?.errors);
+    throw new ApiError(data?.message || "Request failed", response.status, data?.errors, data?.details);
   }
   return response.blob();
 }
