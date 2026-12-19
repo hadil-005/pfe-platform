@@ -10,6 +10,7 @@ import { Student, Teacher, User, AuditLog } from "../models/index.js";
 import { AppError } from "../utils/AppError.js";
 import { logAudit } from "../utils/audit.js";
 import { toPublicUser } from "../utils/userPayload.js";
+import { normalizeText } from "../utils/text.js";
 import { destroyAllSessionsOfUser } from "./session.service.js";
 
 // What an administrator sees about a user (never hashes or tokens)
@@ -89,18 +90,38 @@ export async function setUserStatus(admin, targetId, requestedStatus, req) {
   return target;
 }
 
-export async function listUsers({ role, status, page, limit }) {
+export async function listUsers({ q, role, status, page, limit }) {
   const filter = {};
   if (role) filter.role = role;
   if (status) filter.status = status;
 
-  const [users, total] = await Promise.all([
-    populateProfile(
-      User.find(filter).sort({ createdAt: -1, _id: 1 }).skip((page - 1) * limit).limit(limit)
-    ),
-    User.countDocuments(filter),
+  const [users, grouped] = await Promise.all([
+    populateProfile(User.find(filter).sort({ createdAt: -1, _id: 1 })),
+    User.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
   ]);
-  return { items: users.map(toAdminUserView), page, limit, total };
+
+  // Search in memory: accent-insensitive, and the text never becomes a database pattern
+  let views = users.map(toAdminUserView);
+  const words = normalizeText(q).split(/\s+/).filter(Boolean);
+  if (words.length > 0) {
+    views = views.filter((view) => {
+      const haystack = normalizeText([view.email, view.displayName, view.firstName, view.lastName].join(" "));
+      return words.every((word) => haystack.includes(word));
+    });
+  }
+
+  // Counters for the status tabs (independent from the filters)
+  const counts = { active: 0, pending: 0, disabled: 0 };
+  for (const { _id, count } of grouped) counts[_id] = count;
+
+  return {
+    items: views.slice((page - 1) * limit, page * limit),
+    page,
+    limit,
+    total: views.length,
+    pages: Math.max(1, Math.ceil(views.length / limit)),
+    counts,
+  };
 }
 
 export async function listAuditLogs({ action, outcome, page, limit }) {

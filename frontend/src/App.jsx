@@ -44,6 +44,8 @@ import DefenseFormPage from "./pages/admin/DefenseFormPage.jsx";
 import MyDefensePage from "./pages/student/MyDefensePage.jsx";
 import TeacherDefensesPage from "./pages/teacher/TeacherDefensesPage.jsx";
 import AdminArchivePage from "./pages/admin/AdminArchivePage.jsx";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage.jsx";
+import AdminAccountsPage from "./pages/admin/AdminAccountsPage.jsx";
 // ---------- REAL PAGES ----------
 // Pages that are in the menu: address -> page
 const REAL_PAGES = {
@@ -65,6 +67,8 @@ const REAL_PAGES = {
   "/enseignant/soutenances": <TeacherDefensesPage />,
   "/etudiant/soutenance": <MyDefensePage />,
   "/admin/archives": <AdminArchivePage />,
+   "/admin": <AdminDashboardPage />,
+  "/admin/comptes": <AdminAccountsPage />,
 };
 // Pages that are NOT in the menu: addresses relative to the role's home
 const EXTRA_ROUTES = {

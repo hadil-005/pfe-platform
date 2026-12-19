@@ -7,6 +7,7 @@ import { ROLES, USER_STATUS } from "../config/constants.js";
 import { paginationShape } from "./common.js";
 
 export const listUsersQuerySchema = z.strictObject({
+  q: z.string().trim().max(100, "Search text too long.").optional(),
   role: z.enum(Object.values(ROLES)).optional(),
   status: z.enum(Object.values(USER_STATUS)).optional(),
   ...paginationShape,

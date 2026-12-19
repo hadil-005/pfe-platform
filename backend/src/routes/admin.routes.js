@@ -11,6 +11,7 @@ import { Router } from "express";
 import { protect } from "../middleware/rbac.js";
 import { validate } from "../middleware/validate.js";
 import { idParamSchema } from "../validators/common.js";
+import { sendActivationByAdmin, sendActivationToAllPending } from "../services/credentials.service.js";
 import {
   listUsersQuerySchema, setStatusSchema, auditQuerySchema,
 } from "../validators/admin.validators.js";
@@ -37,6 +38,20 @@ router.patch(
   async (req, res) => {
     const user = await setUserStatus(req.user, req.valid.params.id, req.valid.body.status, req);
     res.json({ status: "ok", user: toAdminUserView(user) });
+  }
+);
+// Activation links sent by the administrator
+router.post("/users/send-activation", ...protect("account:provision"), async (req, res) => {
+  res.json({ status: "ok", ...(await sendActivationToAllPending({ admin: req.user, req })) });
+});
+
+router.post(
+  "/users/:id/send-activation",
+  ...protect("account:provision"),
+  validate(idParamSchema, "params"),
+  async (req, res) => {
+    await sendActivationByAdmin({ admin: req.user, userId: req.valid.params.id, req });
+    res.json({ status: "ok" });
   }
 );
 

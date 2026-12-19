@@ -153,6 +153,14 @@ const KNOWN_MESSAGES = {
   "Only a defense whose report is deposited can be archived.":
     "Seule une soutenance dont le rapport est déposé peut être archivée.",
   "This dossier is already archived.": "Ce dossier est déjà archivé.",
+   // Accounts
+  "You cannot change the status of your own account.":
+    "Vous ne pouvez pas modifier le statut de votre propre compte.",
+  "User not found.": "Utilisateur introuvable.",
+  "Only a pending account can receive an activation link.":
+    "Seul un compte en attente d'activation peut recevoir un lien d'activation.",
+  "An activation link was sent recently. Wait a few minutes.":
+    "Un lien d'activation a été envoyé récemment. Patientez quelques minutes.",
 };
 
 

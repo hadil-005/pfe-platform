@@ -154,3 +154,56 @@ export async function resetPassword({ token, password }, req) {
   await destroyAllSessionsOfUser(user._id);
   await logAudit({ req, actor: user, action: "auth.reset_password", outcome: "success" });
 }
+// ---------- ACTIVATION SENT BY AN ADMINISTRATOR ----------
+const MAX_BULK_ACTIVATIONS = 500; // one call never sends more than this
+
+// Creates a new single-use link and emails it. Returns "sent" or "cooldown"
+// (a link was already issued less than TOKEN_RESEND_COOLDOWN_MINUTES ago).
+async function issueActivationLink(user) {
+  const lifetimeMs = AUTH_CONFIG.ACTIVATION_TOKEN_HOURS * HOUR_MS;
+  if (isCooldownActive(user.activationExpiresAt, lifetimeMs)) return "cooldown";
+
+  const { token, tokenHash } = generateToken();
+  await User.updateOne(
+    { _id: user._id },
+    { $set: { activationTokenHash: tokenHash, activationExpiresAt: new Date(Date.now() + lifetimeMs) } }
+  );
+  sendInBackground({
+    to: user.email,
+    subject: "Activate your PFE platform account",
+    text: `Open this link to choose your password (valid ${AUTH_CONFIG.ACTIVATION_TOKEN_HOURS} hours):\n${APP_URL}/activate?token=${token}`,
+  });
+  return "sent";
+}
+
+// One pending account
+export async function sendActivationByAdmin({ admin, userId, req }) {
+  const user = await User.findById(userId);
+  if (!user) throw new AppError("Resource not found.", 404);
+  if (user.status !== USER_STATUS.PENDING) {
+    throw new AppError("Only a pending account can receive an activation link.", 409);
+  }
+  if ((await issueActivationLink(user)) === "cooldown") {
+    throw new AppError("An activation link was sent recently. Wait a few minutes.", 409);
+  }
+  await logAudit({
+    req, actor: admin, action: "account.activation_sent", outcome: "success",
+    resourceType: "user", resourceId: user._id,
+  });
+}
+
+// Every pending account (the ones that received a link a moment ago are skipped)
+export async function sendActivationToAllPending({ admin, req }) {
+  const users = await User.find({ status: USER_STATUS.PENDING }).limit(MAX_BULK_ACTIVATIONS);
+  let sent = 0;
+  let skipped = 0;
+  for (const user of users) {
+    if ((await issueActivationLink(user)) === "sent") sent += 1;
+    else skipped += 1;
+  }
+  await logAudit({
+    req, actor: admin, action: "account.activation_bulk", outcome: "success",
+    details: { sent, skipped },
+  });
+  return { sent, skipped };
+}
