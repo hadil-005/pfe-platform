@@ -59,6 +59,15 @@ export default function MyDefensePage() {
         subtitle={defense.subject}
         actions={<DefenseStatusBadge status={defense.status} />}
       />
+      {defense.status !== "scheduled" && (
+        <div style={{ marginBottom: "1.5rem" }}>
+          <Alert tone="info">
+            {defense.archived
+              ? "Votre soutenance a eu lieu et votre dossier de PFE a été archivé."
+              : "Votre soutenance a eu lieu. L'administration finalise votre dossier."}
+          </Alert>
+        </div>
+      )}
 
       <div className="detail-layout">
         <Card title="Date, heure et lieu">

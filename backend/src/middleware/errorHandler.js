@@ -29,7 +29,10 @@ export function errorHandler(err, req, res, next) {
     statusCode = 400;
     message = "Invalid data.";
   } else if (err.name === "CastError") {
+    console.error("CAST ERROR:", err.path, err.value, err.kind);
+    console.error(err.stack);
     statusCode = 400;
+    message = "Invalid identifier.";
     message = "Invalid identifier.";
   } else if (err.code === 11000) {
     statusCode = 409;

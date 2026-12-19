@@ -215,3 +215,62 @@ export const notifyDefenseChange = ({ defenseId, kind }) =>
       });
     }
   });
+  
+// The defense report was deposited: administrators and supervisor are told,
+// but not the person who deposited it.
+export const notifyDefenseReport = ({ defenseId, depositorId }) =>
+  safely(async () => {
+    const defense = await Defense.findById(defenseId)
+      .populate("student", "firstName lastName")
+      .lean();
+
+    if (!defense?.student) return;
+
+    const others = (userIds) =>
+      userIds.filter((id) => String(id) !== String(depositorId));
+
+    const base = {
+      type: "defense_report",
+      title: "Rapport de soutenance déposé",
+      message: `Le rapport de soutenance de ${fullName(defense.student)} a été déposé.`,
+      reference: String(defense._id),
+    };
+
+    await createNotifications(others(await findAdminUserIds()), {
+      ...base,
+      link: "/admin/soutenances",
+    });
+
+    await createNotifications(others(await findTeacherUserIds(defense.supervisor)), {
+      ...base,
+      link: "/enseignant/soutenances",
+    });
+  });
+
+// The dossier was archived: the student and the supervisor are told.
+export const notifyDefenseArchived = ({ defenseId }) =>
+  safely(async () => {
+    const defense = await Defense.findById(defenseId)
+      .populate("student", "firstName lastName")
+      .lean();
+
+    if (!defense?.student) return;
+
+    const base = {
+      type: "defense_archived",
+      title: "Dossier de PFE archivé",
+      reference: String(defense._id),
+    };
+
+    await createNotifications(await findStudentUserIds(defense.student._id), {
+      ...base,
+      message: "Votre soutenance est terminée et votre dossier de PFE a été archivé.",
+      link: "/etudiant/soutenance",
+    });
+
+    await createNotifications(await findTeacherUserIds(defense.supervisor), {
+      ...base,
+      message: `Le dossier de PFE de ${fullName(defense.student)} a été archivé.`,
+      link: "/enseignant/soutenances",
+    });
+  });

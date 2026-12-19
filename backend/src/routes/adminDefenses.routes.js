@@ -18,11 +18,12 @@ import {
   scheduleDefenseSchema, updateDefenseSchema, cancelDefenseSchema,
   listDefensesQuerySchema, availabilityQuerySchema,
 } from "../validators/defense.validators.js";
+
 import {
   scheduleDefense, updateDefense, cancelDefense, listDefenses,
   listSchedulableAssignments, getAvailability, getDefenseForAdmin,
+  markDefenseCompleted, archiveDefense,
 } from "../services/defense.service.js";
-
 
 const router = Router();
 const guard = protect("defense:schedule");
@@ -66,5 +67,14 @@ router.post(
     res.json({ status: "ok", defense });
   }
 );
+router.post("/:id/complete", ...guard, validate(idParamSchema, "params"), async (req, res) => {
+  const defense = await markDefenseCompleted({ admin: req.user, defenseId: req.valid.params.id, req });
+  res.json({ status: "ok", defense });
+});
+
+router.post("/:id/archive", ...guard, validate(idParamSchema, "params"), async (req, res) => {
+  const defense = await archiveDefense({ admin: req.user, defenseId: req.valid.params.id, req });
+  res.json({ status: "ok", defense });
+});
 
 export default router;

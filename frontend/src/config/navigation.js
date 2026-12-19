@@ -7,7 +7,7 @@
 import {
   LayoutDashboard, ClipboardCheck, Users, FolderCheck, CalendarDays,
   Settings, ScrollText, BookOpen, Send, GraduationCap, FileText,
-  Presentation, Lightbulb, Inbox, DoorOpen,
+  Presentation, Lightbulb, Inbox, DoorOpen,Archive,
 } from "lucide-react";
 
 export const ROLE_HOME = Object.freeze({
@@ -26,6 +26,7 @@ export const NAVIGATION = Object.freeze({
     { label: "Salles et jurys", to: "/admin/ressources", icon: DoorOpen, day: 21 },
     { label: "Comptes", to: "/admin/comptes", icon: Settings, day: 25 },
     { label: "Journal d'audit", to: "/admin/audit", icon: ScrollText, day: 26 },
+    { label: "Archives", to: "/admin/archives", icon: Archive, day: 24 },
   ],
   teacher: [
     { label: "Tableau de bord", to: "/enseignant", icon: LayoutDashboard, end: true, day: 15 },

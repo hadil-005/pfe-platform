@@ -142,6 +142,17 @@ const KNOWN_MESSAGES = {
   "Jury members must be different.": "Les membres du jury doivent être différents.",
   "Notes too long.": "Les remarques sont trop longues (1000 caractères maximum).",
   "The start date must not be after the end date.": "La date de début ne peut pas être après la date de fin.",
+    // Life of the defense
+  "The defense has not taken place yet.": "La soutenance n'a pas encore eu lieu.",
+  "The defense has not taken place yet: the report cannot be deposited.":
+    "La soutenance n'a pas encore eu lieu : le rapport ne peut pas être déposé.",
+  "This dossier is archived: the report can no longer be changed.":
+    "Ce dossier est archivé : le rapport ne peut plus être modifié.",
+  "Only a scheduled defense can be marked as completed.":
+    "Seule une soutenance programmée peut être marquée comme réalisée.",
+  "Only a defense whose report is deposited can be archived.":
+    "Seule une soutenance dont le rapport est déposé peut être archivée.",
+  "This dossier is already archived.": "Ce dossier est déjà archivé.",
 };
 
 

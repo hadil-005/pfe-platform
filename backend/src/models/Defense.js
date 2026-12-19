@@ -57,6 +57,14 @@ const defenseSchema = new mongoose.Schema(
     // Always modify defenses with .save() so this flag stays in sync.
     active: { type: Boolean, default: true },
     createdBy: { type: ObjectId, ref: "User", required: true },
+      // ----- Life of the defense after it took place (Day 24) -----
+    completedAt: { type: Date },
+    completedBy: { type: ObjectId, ref: "User" },
+    reportDocument: { type: ObjectId, ref: "Document" },  // the defense report (a document)
+    reportVersion: { type: Number },                      // its current version
+    reportDepositedAt: { type: Date },
+    archivedAt: { type: Date },                           // set = the dossier is archived (read-only)
+    archivedBy: { type: ObjectId, ref: "User" },
   },
   { timestamps: true }
 );

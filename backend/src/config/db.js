@@ -18,9 +18,10 @@ mongoose.set("strictQuery", true);
 
 export async function connectDatabase() {
   try {
-    await mongoose.connect(env.MONGODB_URI, {
-      serverSelectionTimeoutMS: CONNECTION_TIMEOUT_MS,
-    });
+   await mongoose.connect(env.MONGODB_URI, {
+  serverSelectionTimeoutMS: CONNECTION_TIMEOUT_MS,
+  autoIndex: process.env.NODE_ENV !== "test",
+});
     console.log("[DB] Connected to MongoDB");
   } catch (error) {
     // We print only the message, never the connection address (it could contain a password)

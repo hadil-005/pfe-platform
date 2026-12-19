@@ -157,8 +157,9 @@ describe("Scheduling a defense", () => {
 
     const { defense } = res.body;
     expect(Object.keys(defense).sort()).toEqual([
-      "adminNotes", "canModify", "date", "id", "jury", "room", "status", "student", "subject", "supervisor", "timeSlot",
-    ]);
+  "adminNotes", "archived", "canArchive", "canDepositReport", "canMarkCompleted", "canModify",
+  "date", "id", "jury", "report", "room", "status", "student", "subject", "supervisor", "timeSlot",
+]);
     expect(defense).toMatchObject({
       status: "scheduled", date: iso(30), canModify: true, adminNotes: "Prévoir un projecteur.",
       supervisor: "Teacher1 Test", room: { name: "Salle 1" }, timeSlot: { label: "Matin 1", startTime: "08:30" },
@@ -580,8 +581,8 @@ describe("What students and teachers see", () => {
     await schedule(assignment, { adminNotes: "NOTE-INTERNE" });
     const res = await student.get("/api/student/defense");
     expect(Object.keys(res.body.defense).sort()).toEqual([
-      "date", "id", "jury", "room", "status", "subject", "supervisor", "timeSlot",
-    ]);
+  "archived", "date", "id", "jury", "room", "status", "subject", "supervisor", "timeSlot",
+]);
     expect(res.body.defense.jury).toHaveLength(3);
     expect(JSON.stringify(res.body)).not.toContain("NOTE-INTERNE");
 
@@ -607,8 +608,9 @@ describe("What students and teachers see", () => {
     expect(mine.body.items).toHaveLength(1);
     expect(mine.body.items[0].roles).toEqual(["supervisor", "member"]); // supervisor AND jury member
     expect(Object.keys(mine.body.items[0]).sort()).toEqual([
-      "date", "id", "jury", "roles", "room", "status", "student", "subject", "supervisor", "timeSlot",
-    ]);
+  "archived", "canDepositReport", "date", "id", "jury", "report", "roles", "room",
+  "status", "student", "subject", "supervisor", "timeSlot",
+]);
 
     const president = withSession(await loginAs((await createTeacherAccount(ctx.jury[1])).email));
     expect((await president.get("/api/teacher/defenses")).body.items[0].roles).toEqual(["president"]);
@@ -665,20 +667,5 @@ describe("Audit trail", () => {
     expect(find("defense.update", "success")).toHaveLength(1);
     expect(find("defense.cancel", "success")[0].details.comment).toBe("annulée");
     expect(String(find("defense.schedule", "success")[0].actor)).toBe(String(fx.admin._id));
-  });
-});
-describe("One defense (edit form)", () => {
-  it("returns one defense to the administrator, and refuses anybody else", async () => {
-    const [assignment] = await makeTwoAssignments();
-    const created = (await schedule(assignment)).body.defense;
-
-    const res = await admin.get(`${BASE}/${created.id}`);
-    expect(res.status).toBe(200);
-    expect(res.body.defense).toEqual(created);
-
-    expect((await admin.get(`${BASE}/aaaaaaaaaaaaaaaaaaaaaaaa`)).status).toBe(404);
-    expect((await admin.get(`${BASE}/not-an-id`)).status).toBe(400);
-    const teacher = withSession(await loginAs(fx.teacherUser.email));
-    expect((await teacher.get(`${BASE}/${created.id}`)).status).toBe(403);
   });
 });

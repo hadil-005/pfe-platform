@@ -81,3 +81,8 @@ export const availabilityQuerySchema = z.strictObject({
   date: day,
   exclude: objectIdSchema.optional(),
 });
+// GET /api/admin/archive?q=...&page=1&limit=15
+export const archiveQuerySchema = z.strictObject({
+  q: z.string().trim().max(100, "Search text too long.").optional(),
+  ...paginationShape,
+});

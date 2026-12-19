@@ -1,15 +1,19 @@
 // =====================================================
 // frontend/src/pages/admin/AdminDefensesPage.jsx
 // "Soutenances": the planning, with filters (in the address of the page),
-// modification and cancellation.
+// modification, cancellation, and the life after the defense: mark it
+// completed, deposit the report, archive the dossier.
+// What each button does is decided by the flags sent by the server.
 // =====================================================
 
 import { useCallback, useMemo, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
-import { CalendarDays, Plus, Search, X } from "lucide-react";
+import { CalendarDays, Download, Plus, Search, X } from "lucide-react";
 import Alert from "../../components/ui/Alert.jsx";
+import Badge from "../../components/ui/Badge.jsx";
 import Button from "../../components/ui/Button.jsx";
 import CommentDialog from "../../components/ui/CommentDialog.jsx";
+import ConfirmDialog from "../../components/ui/ConfirmDialog.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import Pagination from "../../components/ui/Pagination.jsx";
@@ -18,17 +22,22 @@ import Spinner from "../../components/ui/Spinner.jsx";
 import TextField from "../../components/ui/TextField.jsx";
 import DefenseStatusBadge from "../../components/defenses/DefenseStatusBadge.jsx";
 import JuryList from "../../components/defenses/JuryList.jsx";
+import ReportUploadDialog from "../../components/defenses/ReportUploadDialog.jsx";
 import { listJuryTeachers, listRooms } from "../../api/adminResources.js";
-import { cancelDefense, listAdminDefenses } from "../../api/defenses.js";
+import {
+  archiveDefense, cancelDefense, listAdminDefenses, markDefenseCompleted,
+} from "../../api/defenses.js";
 import { toFrenchMessage } from "../../api/errorMessages.js";
 import {
   ADMIN_DEFENSE_ROUTES, DEFENSE_TABS, SEARCH_MAX_LENGTH,
 } from "../../config/defenses.js";
 import { useApiQuery } from "../../hooks/useApiQuery.js";
+import { useDocumentDownload } from "../../hooks/useDocumentDownload.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 import {
   hasDefenseFilters, readDefenseFilters, writeDefenseFilters,
 } from "../../utils/defenseFilters.js";
+import { buildFileName } from "../../utils/documentFiles.js";
 import { formatDayText } from "../../utils/format.js";
 
 export default function AdminDefensesPage() {
@@ -43,6 +52,7 @@ export default function AdminDefensesPage() {
   const { data, error, loading, reload } = useApiQuery(fetcher, { keepPrevious: true });
   const roomsQuery = useApiQuery(listRooms);
   const teachersQuery = useApiQuery(listJuryTeachers);
+  const downloader = useDocumentDownload();
 
   // The search box follows the address (Back button, reset...)
   const [text, setText] = useState(filters.q);
@@ -55,24 +65,30 @@ export default function AdminDefensesPage() {
   const [notice, setNotice] = useState(location.state?.notice ?? "");
   const [actionError, setActionError] = useState("");
   const [pendingCancel, setPendingCancel] = useState(null);
-  const [cancelling, setCancelling] = useState(false);
+  const [pendingComplete, setPendingComplete] = useState(null);
+  const [pendingArchive, setPendingArchive] = useState(null);
+  const [reportTarget, setReportTarget] = useState(null);
+  const [busy, setBusy] = useState(false);
 
   const active = hasDefenseFilters(filters);
   const update = (changes) => setSearchParams(writeDefenseFilters({ ...filters, page: 1, ...changes }));
   const reset = () => setSearchParams(new URLSearchParams());
 
-  async function handleCancel(comment) {
-    setCancelling(true);
+  // Runs one action, shows its result, and always reloads the real state
+  async function run(task, message) {
+    setBusy(true);
     setNotice("");
     setActionError("");
     try {
-      await cancelDefense(pendingCancel.id, comment);
-      setNotice(`La soutenance de ${pendingCancel.student?.name} a été annulée.`);
+      await task();
+      setNotice(message);
     } catch (caught) {
       setActionError(toFrenchMessage(caught));
     } finally {
-      setCancelling(false);
+      setBusy(false);
       setPendingCancel(null);
+      setPendingComplete(null);
+      setPendingArchive(null);
       reload();
     }
   }
@@ -85,19 +101,21 @@ export default function AdminDefensesPage() {
     { value: "", label: "Tous les enseignants" },
     ...(teachersQuery.data?.items ?? []).map((teacher) => ({ value: teacher.id, label: teacher.name })),
   ];
-  const countOf = (key) => (key ? data?.counts[key] ?? 0 : Object.values(data?.counts ?? {}).reduce((a, b) => a + b, 0));
+  const countOf = (key) =>
+    key ? data?.counts[key] ?? 0 : Object.values(data?.counts ?? {}).reduce((a, b) => a + b, 0);
 
   return (
     <>
       <PageHeader
         title="Soutenances"
-        subtitle="Programmez, modifiez et suivez les soutenances de PFE."
+        subtitle="Programmez, suivez et archivez les soutenances de PFE."
         actions={<Button as={Link} to={ADMIN_DEFENSE_ROUTES.create} icon={Plus}>Programmer une soutenance</Button>}
       />
 
       <div className="stack">
         {notice && <Alert tone="success">{notice}</Alert>}
         {actionError && <Alert tone="error">{actionError}</Alert>}
+        {downloader.error && <Alert tone="error">{downloader.error}</Alert>}
 
         {error && (
           <>
@@ -219,18 +237,55 @@ export default function AdminDefensesPage() {
                             <div className="text-muted">{defense.supervisor}</div>
                           </td>
                           <td><JuryList jury={defense.jury} /></td>
-                          <td><DefenseStatusBadge status={defense.status} /></td>
+                          <td>
+                            <div className="table-cell-stack">
+                              <DefenseStatusBadge status={defense.status} />
+                              {defense.archived && <Badge tone="neutral">Archivée</Badge>}
+                            </div>
+                          </td>
                           <td className="table__actions">
-                            {defense.canModify && (
-                              <div className="cell-actions">
-                                <Button as={Link} to={ADMIN_DEFENSE_ROUTES.edit(defense.id)} variant="secondary" size="sm">
-                                  Modifier
+                            <div className="cell-actions">
+                              {defense.canModify && (
+                                <>
+                                  <Button as={Link} to={ADMIN_DEFENSE_ROUTES.edit(defense.id)} variant="secondary" size="sm">
+                                    Modifier
+                                  </Button>
+                                  <Button variant="ghost" size="sm" onClick={() => setPendingCancel(defense)}>
+                                    Annuler
+                                  </Button>
+                                </>
+                              )}
+                              {defense.canMarkCompleted && (
+                                <Button variant="secondary" size="sm" onClick={() => setPendingComplete(defense)}>
+                                  Marquer réalisée
                                 </Button>
-                                <Button variant="ghost" size="sm" onClick={() => setPendingCancel(defense)}>
-                                  Annuler
+                              )}
+                              {defense.canDepositReport && (
+                                <Button variant="secondary" size="sm" onClick={() => setReportTarget(defense)}>
+                                  {defense.report ? "Remplacer le rapport" : "Déposer le rapport"}
                                 </Button>
-                              </div>
-                            )}
+                              )}
+                              {defense.report && (
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  icon={Download}
+                                  disabled={downloader.busyKey === `${defense.report.id}-${defense.report.currentVersion}`}
+                                  onClick={() =>
+                                    downloader.download({
+                                      documentId: defense.report.id,
+                                      versionNumber: defense.report.currentVersion,
+                                      fileName: buildFileName("defense_report", defense.report.currentVersion, defense.student?.studentNumber),
+                                    })
+                                  }
+                                >
+                                  Rapport
+                                </Button>
+                              )}
+                              {defense.canArchive && (
+                                <Button size="sm" onClick={() => setPendingArchive(defense)}>Archiver</Button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -254,7 +309,7 @@ export default function AdminDefensesPage() {
 
       <CommentDialog
         open={Boolean(pendingCancel)}
-        busy={cancelling}
+        busy={busy}
         title="Annuler cette soutenance"
         description={
           pendingCancel
@@ -267,8 +322,49 @@ export default function AdminDefensesPage() {
         tone="danger"
         minLength={0}
         maxLength={1000}
-        onConfirm={handleCancel}
-        onCancel={() => { if (!cancelling) setPendingCancel(null); }}
+        onConfirm={(comment) =>
+          run(() => cancelDefense(pendingCancel.id, comment), `La soutenance de ${pendingCancel.student?.name} a été annulée.`)
+        }
+        onCancel={() => { if (!busy) setPendingCancel(null); }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingComplete)}
+        busy={busy}
+        title="Marquer cette soutenance comme réalisée ?"
+        confirmLabel="Marquer réalisée"
+        onConfirm={() =>
+          run(() => markDefenseCompleted(pendingComplete.id), `La soutenance de ${pendingComplete.student?.name} est marquée comme réalisée.`)
+        }
+        onCancel={() => { if (!busy) setPendingComplete(null); }}
+      >
+        <p>La soutenance de {pendingComplete?.student?.name} a bien eu lieu. Le rapport pourra ensuite être déposé.</p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={Boolean(pendingArchive)}
+        busy={busy}
+        title="Archiver ce dossier de PFE ?"
+        confirmLabel="Archiver définitivement"
+        onConfirm={() =>
+          run(() => archiveDefense(pendingArchive.id), `Le dossier de ${pendingArchive.student?.name} a été archivé.`)
+        }
+        onCancel={() => { if (!busy) setPendingArchive(null); }}
+      >
+        <p>
+          Le dossier de {pendingArchive?.student?.name} sera archivé : plus aucun document ne pourra être
+          remplacé, supprimé, ni la soutenance modifiée. Cette action est définitive.
+        </p>
+      </ConfirmDialog>
+
+      <ReportUploadDialog
+        defense={reportTarget}
+        onClose={() => setReportTarget(null)}
+        onUploaded={(defense) => {
+          setReportTarget(null);
+          setNotice(`Le rapport de soutenance de ${defense.student?.name} a été déposé.`);
+          reload();
+        }}
       />
     </>
   );

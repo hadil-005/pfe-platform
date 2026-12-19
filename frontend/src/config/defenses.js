@@ -36,3 +36,13 @@ export const TEACHER_ROLE_LABELS = Object.freeze({
   president: "Président du jury",
   member: "Membre du jury",
 });
+// ---------- Archive and report ----------
+export const ARCHIVE_PAGE = "/admin/archives";
+export const ARCHIVE_PAGE_SIZE = 15;
+// The four documents of an archived dossier, in process order
+export const ARCHIVE_DOCUMENTS = Object.freeze([
+  { type: "defense_authorization", label: "Autorisation" },
+  { type: "final_thesis", label: "Mémoire" },
+  { type: "plagiarism_report", label: "Plagiat" },
+  { type: "defense_report", label: "Rapport de soutenance" },
+]);

@@ -3,8 +3,8 @@
 // Calls to the defense routes (administrator, student, teacher).
 // =====================================================
 
-import { api } from "./client.js";
-import { DEFENSE_PAGE_SIZE } from "../config/defenses.js";
+import { api, apiUpload } from "./client.js";
+import { ARCHIVE_PAGE_SIZE, DEFENSE_PAGE_SIZE } from "../config/defenses.js";
 
 const encode = (value) => encodeURIComponent(value);
 
@@ -37,3 +37,15 @@ export const cancelDefense = (id, comment) =>
 // ----- Student and teacher -----
 export const getMyDefense = (signal) => api.get("/student/defense", { signal });
 export const listTeacherDefenses = (signal) => api.get("/teacher/defenses", { signal });
+// ----- Life of the defense -----
+export const markDefenseCompleted = (id) => api.post(`/admin/defenses/${encode(id)}/complete`, {});
+export const archiveDefense = (id) => api.post(`/admin/defenses/${encode(id)}/archive`, {});
+export const uploadDefenseReport = (id, file) => apiUpload(`/defenses/${encode(id)}/report`, file);
+
+export function listArchive({ q, page }, signal) {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  params.set("page", String(page));
+  params.set("limit", String(ARCHIVE_PAGE_SIZE));
+  return api.get(`/admin/archive?${params}`, { signal });
+}

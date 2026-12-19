@@ -5,7 +5,9 @@
 // =====================================================
 
 import { DOCUMENT_RULES } from "../config/documents.js";
-import { DocumentFile } from "../models/index.js";
+import { DOCUMENT_TYPE } from "../config/constants.js";
+
+import { DocumentFile, Defense } from "../models/index.js";
 import { AppError } from "../utils/AppError.js";
 import { logAudit } from "../utils/audit.js";
 import { computeUploadState, isDefenseScheduled } from "./dossier.service.js";
@@ -57,8 +59,9 @@ export async function storeDocumentVersion({ context, file, user, req }) {
       details: { type, ...details },
     });
 
-  // The dossier may have been locked while the file was arriving
-  if (await isDefenseScheduled(assignment._id)) {
+  // The dossier may have been locked while the file was arriving.
+  // The defense report is deposited WHILE the defense exists: the lock does not apply to it.
+  if (type !== DOCUMENT_TYPE.DEFENSE_REPORT && (await isDefenseScheduled(assignment._id))) {
     await audit("failure", { reason: "locked" });
     throw new AppError(BLOCKED_MESSAGES.locked, 409);
   }
@@ -95,6 +98,7 @@ export async function storeDocumentVersion({ context, file, user, req }) {
         type,
         versions: [entry],
         currentVersion: 1,
+        ...(context.defenseId ? { defense: context.defenseId } : {}),
       });
     } else {
       // Only if nobody added a version in the meantime
@@ -115,11 +119,14 @@ export async function storeDocumentVersion({ context, file, user, req }) {
       replaced: Boolean(document),
     });
 
-    await notifyDocumentDeposited({
-      assignment,
-      type,
-      replaced: Boolean(document),
-    });
+    if (type !== DOCUMENT_TYPE.DEFENSE_REPORT) {
+      await notifyDocumentDeposited({
+        assignment,
+        type,
+        replaced: Boolean(document),
+      });
+    }
+
     return saved;
   } catch (error) {
     // The file was written but not recorded: remove it (no orphan file)
@@ -139,8 +146,32 @@ export async function storeDocumentVersion({ context, file, user, req }) {
 export async function deleteDocument({ admin, documentId, comment, req }) {
   const document = await DocumentFile.findById(documentId);
   if (!document) throw new AppError("Resource not found.", 404);
+ const defense = await Defense.findOne({
+  assignment: document.assignment,
+})
+  .select("archivedAt")
+  .lean();
 
-  if (await isDefenseScheduled(document.assignment)) {
+if (defense?.archivedAt) {
+  await logAudit({
+    req, actor: admin, action: "document.delete", outcome: "failure",
+    resourceType: "document", resourceId: document._id,
+    details: { reason: "archived" },
+  });
+
+  throw new AppError("The dossier is archived and read-only.", 409);
+}
+if (defense) {
+  await logAudit({
+    req, actor: admin, action: "document.delete", outcome: "failure",
+    resourceType: "document", resourceId: document._id,
+    details: { reason: "archived" },
+  });
+
+  throw new AppError("The dossier is archived and read-only.", 409);
+}
+
+  if (document.type !== DOCUMENT_TYPE.DEFENSE_REPORT && (await isDefenseScheduled(document.assignment))) {
     await logAudit({
       req, actor: admin, action: "document.delete", outcome: "failure",
       resourceType: "document", resourceId: document._id, details: { reason: "locked" },

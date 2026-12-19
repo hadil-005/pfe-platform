@@ -9,9 +9,9 @@
 // =====================================================
 
 import mongoose from "mongoose";
-import { RULES, ASSIGNMENT_STATUS, DEFENSE_STATUS, JURY_ROLE } from "../config/constants.js";
+import { RULES, ASSIGNMENT_STATUS, DEFENSE_STATUS, JURY_ROLE, ROLES, DOCUMENT_TYPE } from "../config/constants.js";
 import { DEFENSE_RULES } from "../config/defenseRules.js";
-import { REQUIRED_DOCUMENT_TYPES } from "../config/documents.js";
+import { REQUIRED_DOCUMENT_TYPES, DOCUMENT_INFO, DOCUMENT_RULES } from "../config/documents.js";
 import {
   Assignment, Defense, DocumentFile, Room, TimeSlot, Teacher, TeacherBooking,
 } from "../models/index.js";
@@ -19,7 +19,13 @@ import { AppError } from "../utils/AppError.js";
 import { logAudit } from "../utils/audit.js";
 import { normalizeText } from "../utils/text.js";
 import { isDossierComplete } from "./dossier.service.js";
-import { notifyDefenseChange } from "./notificationEvents.service.js";
+import {
+  notifyDefenseChange,
+  notifyDefenseReport,
+  notifyDefenseArchived
+} from "./notificationEvents.service.js";
+
+
 
 // ---------- CONFIGURATION ----------
 const YEAR = RULES.CURRENT_ACADEMIC_YEAR;
@@ -159,6 +165,26 @@ const slotView = (slot) =>
 const roomView = (room) =>
   room ? { id: String(room._id), name: room.name, building: room.building ?? "" } : null;
 
+// Where a defense stands in its life: what can be done with it TODAY
+function lifecycleFlags(defense) {
+  const hasTakenPlace = defense.date.getTime() <= todayUtc().getTime();
+  const archived = Boolean(defense.archivedAt);
+  const live = defense.active !== false;
+  return {
+    archived,
+    canMarkCompleted: live && defense.status === SCHEDULED && hasTakenPlace,
+    canDepositReport:
+      live && !archived && hasTakenPlace &&
+      [SCHEDULED, DEFENSE_STATUS.COMPLETED, DEFENSE_STATUS.REPORT_DEPOSITED].includes(defense.status),
+    canArchive: live && !archived && defense.status === DEFENSE_STATUS.REPORT_DEPOSITED,
+  };
+}
+
+const reportView = (defense) =>
+  defense.reportDocument
+    ? { id: String(defense.reportDocument), currentVersion: defense.reportVersion ?? 1 }
+    : null;
+
 export function toAdminDefenseView(defense) {
   return {
     id: String(defense._id),
@@ -184,10 +210,12 @@ export function toAdminDefenseView(defense) {
     })),
     adminNotes: defense.adminNotes ?? "",
     canModify: defense.status === SCHEDULED && defense.active !== false,
+    ...lifecycleFlags(defense),
+    report: reportView(defense),
   };
 }
 
-// The student sees his defense, without the administrative notes
+// The student sees his defense, without the administrative notes and WITHOUT the report
 function toStudentDefenseView(defense) {
   return {
     id: String(defense._id),
@@ -200,10 +228,12 @@ function toStudentDefenseView(defense) {
     subject: defense.subject?.title ?? null,
     supervisor: nameOf(defense.supervisor),
     jury: defense.jury.map((member) => ({ name: nameOf(member.teacher), role: member.role })),
+    archived: Boolean(defense.archivedAt),
   };
 }
 
-// A teacher sees the defenses he is involved in, with his role(s)
+// A teacher sees the defenses he is involved in, with his role(s).
+// Only the PRESIDENT may deposit the report.
 function toTeacherDefenseView(defense, teacherId) {
   const roles = [];
   if (String(defense.supervisor?._id ?? defense.supervisor) === teacherId) roles.push("supervisor");
@@ -216,6 +246,8 @@ function toTeacherDefenseView(defense, teacherId) {
       ? { name: nameOf(defense.student), studentNumber: defense.student.studentNumber }
       : null,
     roles,
+    report: reportView(defense),
+    canDepositReport: roles.includes(JURY_ROLE.PRESIDENT) && lifecycleFlags(defense).canDepositReport,
   };
 }
 
@@ -574,4 +606,182 @@ export async function getDefenseForAdmin(defenseId) {
   const defense = await loadDefense(defenseId);
   if (!defense) throw new AppError("Resource not found.", 404);
   return toAdminDefenseView(defense);
+}
+// ====================== LIFE OF THE DEFENSE (Day 24) ======================
+
+// "Réalisée": the defense took place (administrator). Only if its date has arrived.
+export async function markDefenseCompleted({ admin, defenseId, req }) {
+  const defense = await Defense.findById(defenseId);
+  if (!defense) throw new AppError("Resource not found.", 404);
+
+  const fail = async (message, reason) => {
+    await logAudit({
+      req, actor: admin, action: "defense.complete", outcome: "failure",
+      resourceType: "defense", resourceId: defense._id, details: { reason },
+    });
+    throw reject(message, 409, reason);
+  };
+  if (!defense.active || defense.status !== SCHEDULED) {
+    await fail("Only a scheduled defense can be marked as completed.", "not_scheduled");
+  }
+  if (!lifecycleFlags(defense).canMarkCompleted) {
+    await fail("The defense has not taken place yet.", "not_yet");
+  }
+
+  // Only if it is STILL scheduled
+  const updated = await Defense.findOneAndUpdate(
+    { _id: defense._id, status: SCHEDULED, active: true },
+    { $set: { status: DEFENSE_STATUS.COMPLETED, completedAt: new Date(), completedBy: admin._id } },
+    { new: true }
+  );
+  if (!updated) await fail("Only a scheduled defense can be marked as completed.", "modified_in_meantime");
+
+  await logAudit({
+    req, actor: admin, action: "defense.complete", outcome: "success",
+    resourceType: "defense", resourceId: defense._id,
+  });
+  return toAdminDefenseView(await loadDefense(defense._id));
+}
+
+// Archiving: the dossier becomes read-only, for good.
+export async function archiveDefense({ admin, defenseId, req }) {
+  const defense = await Defense.findById(defenseId);
+  if (!defense) throw new AppError("Resource not found.", 404);
+
+  const fail = async (message, reason) => {
+    await logAudit({
+      req, actor: admin, action: "defense.archive", outcome: "failure",
+      resourceType: "defense", resourceId: defense._id, details: { reason },
+    });
+    throw reject(message, 409, reason);
+  };
+  if (defense.archivedAt) await fail("This dossier is already archived.", "already_archived");
+  if (!defense.active || defense.status !== DEFENSE_STATUS.REPORT_DEPOSITED) {
+    await fail("Only a defense whose report is deposited can be archived.", "not_ready");
+  }
+
+  const updated = await Defense.findOneAndUpdate(
+    { _id: defense._id, active: true, status: DEFENSE_STATUS.REPORT_DEPOSITED, archivedAt: null },
+    { $set: { archivedAt: new Date(), archivedBy: admin._id } },
+    { new: true }
+  );
+  if (!updated) await fail("This dossier is already archived.", "already_archived");
+
+  await logAudit({
+    req, actor: admin, action: "defense.archive", outcome: "success",
+    resourceType: "defense", resourceId: defense._id,
+  });
+  await notifyDefenseArchived({ defenseId: defense._id });
+  return toAdminDefenseView(await loadDefense(defense._id));
+}
+
+// The archive: one line per archived PFE, with its four documents
+export async function listArchive({ q, page, limit }) {
+  const candidates = await Defense.find({ status: DEFENSE_STATUS.REPORT_DEPOSITED, active: true })
+    .populate(POPULATE).lean();
+  let rows = candidates.filter((defense) => defense.archivedAt);
+
+  const documents = await DocumentFile.find({
+    assignment: mongoose.trusted({ $in: rows.map((defense) => defense.assignment) }),
+  }).select("assignment type currentVersion").lean();
+  const byAssignment = new Map();
+  for (const document of documents) {
+    const key = String(document.assignment);
+    if (!byAssignment.has(key)) byAssignment.set(key, new Map());
+    byAssignment.get(key).set(document.type, { id: String(document._id), currentVersion: document.currentVersion });
+  }
+
+  const words = normalizeText(q).split(/\s+/).filter(Boolean);
+  if (words.length > 0) {
+    rows = rows.filter((defense) => {
+      const haystack = normalizeText(
+        [nameOf(defense.student), defense.student?.studentNumber, defense.subject?.title, nameOf(defense.supervisor)].join(" ")
+      );
+      return words.every((word) => haystack.includes(word));
+    });
+  }
+  rows.sort((a, b) => b.archivedAt.getTime() - a.archivedAt.getTime());
+
+  const items = rows.slice((page - 1) * limit, page * limit).map((defense) => {
+    const own = byAssignment.get(String(defense.assignment)) ?? new Map();
+    return {
+      id: String(defense._id),
+      archivedAt: defense.archivedAt,
+      defenseDate: dayText(defense.date),
+      student: defense.student
+        ? {
+            name: nameOf(defense.student),
+            studentNumber: defense.student.studentNumber,
+            formation: defense.student.formation,
+            specialty: defense.student.specialty,
+            group: defense.student.group,
+          }
+        : null,
+      subject: defense.subject?.title ?? null,
+      supervisor: nameOf(defense.supervisor),
+      jury: defense.jury.map((member) => ({ name: nameOf(member.teacher), role: member.role })),
+      documents: Object.fromEntries(Object.keys(DOCUMENT_INFO).map((type) => [type, own.get(type) ?? null])),
+    };
+  });
+
+  return { items, page, limit, total: rows.length, pages: Math.max(1, Math.ceil(rows.length / limit)) };
+}
+
+// Report deposit, step 1 (BEFORE the file is read): may this person deposit the
+// report of this defense now? Returns the context for storeDocumentVersion().
+export async function prepareReportDeposit({ user, defenseId, req }) {
+  const defense = await Defense.findById(defenseId);
+  if (!defense || !defense.active) throw new AppError("Resource not found.", 404);
+
+  // A teacher must be the PRESIDENT of THIS jury: anybody else "does not see" the defense
+  if (user.role === ROLES.TEACHER) {
+    const teacherId = String(user.teacher?._id ?? user.teacher);
+    const isPresident = defense.jury.some(
+      (member) => member.role === JURY_ROLE.PRESIDENT && String(member.teacher) === teacherId
+    );
+    if (!isPresident) throw new AppError("Resource not found.", 404);
+  }
+
+  const flags = lifecycleFlags(defense);
+  const refuse = async (message, reason) => {
+    await logAudit({
+      req, actor: user, action: "defense.report", outcome: "failure",
+      resourceType: "defense", resourceId: defense._id, details: { reason },
+    });
+    throw reject(message, 409, reason);
+  };
+  if (!flags.canDepositReport) {
+    if (flags.archived) await refuse("This dossier is archived: the report can no longer be changed.", "archived");
+    await refuse("The defense has not taken place yet: the report cannot be deposited.", "not_yet");
+  }
+
+  const assignment = await Assignment.findById(defense.assignment);
+  if (!assignment) throw new AppError("Resource not found.", 404);
+  const document = await DocumentFile.findOne({ assignment: assignment._id, type: DOCUMENT_TYPE.DEFENSE_REPORT });
+  if (document && document.versions.length >= DOCUMENT_RULES.MAX_VERSIONS) {
+    await refuse(`This document reached its maximum of ${DOCUMENT_RULES.MAX_VERSIONS} versions.`, "max_versions");
+  }
+  return { assignment, type: DOCUMENT_TYPE.DEFENSE_REPORT, document, defenseId: defense._id, defense };
+}
+
+// Report deposit, step 2 (AFTER the file is stored): the defense moves to "rapport déposé"
+// (and to "réalisée" on the way, if nobody marked it yet).
+export async function finalizeReportDeposit({ defense, user, saved, replaced, req }) {
+  const now = new Date();
+  const set = { reportDocument: saved._id, reportVersion: saved.currentVersion };
+  if (defense.status !== DEFENSE_STATUS.REPORT_DEPOSITED) {
+    set.status = DEFENSE_STATUS.REPORT_DEPOSITED;
+    set.reportDepositedAt = now;
+    if (defense.status === SCHEDULED) {
+      set.completedAt = now;
+      set.completedBy = user._id;
+    }
+  }
+  await Defense.updateOne({ _id: defense._id, active: true }, { $set: set });
+
+  await logAudit({
+    req, actor: user, action: "defense.report_deposit", outcome: "success",
+    resourceType: "defense", resourceId: defense._id, details: { replaced, version: saved.currentVersion },
+  });
+  await notifyDefenseReport({ defenseId: defense._id, depositorId: user._id });
 }
