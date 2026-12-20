@@ -32,6 +32,8 @@ const KNOWN_MESSAGES = {
     "Vous n'avez pas l'autorisation d'effectuer cette action.",
   "Request origin not allowed.": "Requête refusée.",
   "Invalid CSRF token.": "Votre session n'est plus valide. Rechargez la page.",
+    // Audit log
+  "Invalid action.": "Action invalide.",
 
   // Validation (one message per field)
   "Invalid email.": "Adresse e-mail invalide.",
