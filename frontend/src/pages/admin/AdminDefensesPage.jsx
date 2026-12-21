@@ -9,6 +9,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { CalendarDays, Download, Plus, Search, X } from "lucide-react";
+import { CalendarDays, Download, Plus, Printer, Search, X } from "lucide-react";
 import Alert from "../../components/ui/Alert.jsx";
 import Badge from "../../components/ui/Badge.jsx";
 import Button from "../../components/ui/Button.jsx";
@@ -109,7 +110,12 @@ export default function AdminDefensesPage() {
       <PageHeader
         title="Soutenances"
         subtitle="Programmez, suivez et archivez les soutenances de PFE."
-        actions={<Button as={Link} to={ADMIN_DEFENSE_ROUTES.create} icon={Plus}>Programmer une soutenance</Button>}
+                actions={
+          <>
+            <Button variant="secondary" icon={Printer} onClick={() => window.print()}>Imprimer</Button>
+            <Button as={Link} to={ADMIN_DEFENSE_ROUTES.create} icon={Plus}>Programmer une soutenance</Button>
+          </>
+        }
       />
 
       <div className="stack">
@@ -201,7 +207,7 @@ export default function AdminDefensesPage() {
                     : <Button as={Link} to={ADMIN_DEFENSE_ROUTES.create} icon={Plus}>Programmer une soutenance</Button>}
                 />
               ) : (
-                <div className="table-wrap">
+                <div className="table-wrap" role="region" aria-label="Tableau de données" tabIndex={0}>
                   <table className="table">
                     <caption className="sr-only">Planning des soutenances</caption>
                     <thead>
@@ -318,7 +324,7 @@ export default function AdminDefensesPage() {
         }
         label="Motif (facultatif)"
         hint="Ce motif est conservé dans le journal d'audit."
-        confirmLabel="Annuler la soutenance"
+        confirmLabel="Confirmer l'annulation"
         tone="danger"
         minLength={0}
         maxLength={1000}

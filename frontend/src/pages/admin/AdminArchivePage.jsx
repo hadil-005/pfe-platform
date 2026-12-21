@@ -107,7 +107,7 @@ export default function AdminArchivePage() {
                     : "Un dossier est archivé depuis la page Soutenances, une fois le rapport de soutenance déposé."}
                 />
               ) : (
-                <div className="table-wrap">
+                <div className="table-wrap" role="region" aria-label="Tableau de données" tabIndex={0}>
                   <table className="table">
                     <caption className="sr-only">Dossiers de PFE archivés</caption>
                     <thead>

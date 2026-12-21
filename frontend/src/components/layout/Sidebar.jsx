@@ -1,6 +1,8 @@
 // =====================================================
 // frontend/src/components/layout/Sidebar.jsx
 // Side navigation. On small screens it slides in over the page.
+// The dark area behind it is a button (reachable by screen readers and
+// touch), left out of the Tab order: keyboard users use Escape or the menu button.
 // =====================================================
 
 import { NavLink } from "react-router-dom";
@@ -28,7 +30,15 @@ export default function Sidebar({ items, role, open, onClose }) {
           </ul>
         </nav>
       </aside>
-      {open && <div className="sidebar-backdrop" onClick={onClose} aria-hidden="true" />}
+      {open && (
+        <button
+          type="button"
+          className="sidebar-backdrop"
+          aria-label="Fermer le menu"
+          tabIndex={-1}
+          onClick={onClose}
+        />
+      )}
     </>
   );
 }

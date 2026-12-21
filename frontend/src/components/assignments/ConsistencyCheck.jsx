@@ -69,7 +69,7 @@ export default function ConsistencyCheck() {
                 {report.issues.length > 1 ? "s" : ""}. {CONSISTENCY_ADVICE}
               </Alert>
 
-              <div className="table-wrap">
+              <div className="table-wrap" role="region" aria-label="Tableau de données" tabIndex={0}>
                 <table className="table">
                   <caption className="sr-only">Incohérences détectées</caption>
                   <thead>

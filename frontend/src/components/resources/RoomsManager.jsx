@@ -155,7 +155,7 @@ export default function RoomsManager() {
       {data.items.length === 0 ? (
         <EmptyState title="Aucune salle" text="Ajoutez les salles où les soutenances pourront avoir lieu." />
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap" role="region" aria-label="Tableau de données" tabIndex={0}>
           <table className="table">
             <caption className="sr-only">Salles de soutenance</caption>
             <thead>

@@ -1,0 +1,95 @@
+/* =====================================================
+   frontend/src/styles/polish.css   (Day 28, imported LAST)
+   Contrast, touch targets, small screens, printing, Windows
+   high-contrast mode. Every value below was measured (WCAG 2.2 AA).
+   ===================================================== */
+
+:root {
+  --color-success: #17703f;               /* 5.5:1 on its tint (was 4.5:1) */
+  --focus-ring: rgba(16, 24, 134, 0.7);   /* visible on white AND on the page background */
+  --color-control-border: #8a8fa6;        /* 3.2:1 against white: the edge of a field (WCAG 1.4.11) */
+  --color-chart-warning: #a85f00;         /* 3.9:1 against the bar track */
+  --color-chart-neutral: #6f7388;         /* 3.7:1 against the bar track */
+}
+
+html { scroll-padding-top: calc(var(--header-height) + var(--space-4)); }
+::selection { background: var(--color-primary-soft); color: var(--color-text); }
+
+/* ---------- Contrast ---------- */
+.field__input { border-color: var(--color-control-border); }
+.field__input:hover { border-color: var(--color-primary); }
+.field__input::placeholder { color: var(--color-chart-neutral); opacity: 1; }
+.breakdown__segment--warning, .breakdown__dot--warning { background: var(--color-chart-warning); }
+.breakdown__segment--neutral, .breakdown__dot--neutral { background: var(--color-chart-neutral); }
+
+/* ---------- Tables ---------- */
+.table-wrap:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+.table tbody tr:hover { background: var(--color-primary-softer); }
+.page-header__actions { flex-wrap: wrap; }
+.cell-actions { flex-wrap: wrap; }
+
+/* The mobile menu backdrop is now a button: remove the button look */
+.sidebar-backdrop { border: 0; padding: 0; cursor: default; }
+
+/* ---------- Fingers: bigger targets on touch screens ---------- */
+@media (pointer: coarse) {
+  .btn, .btn--sm { min-height: 44px; }
+  .icon-button { width: 44px; height: 44px; }
+  .tab, .nav-link { min-height: 44px; }
+  .check-label { min-height: 44px; }
+  .check-label input { width: 1.4rem; height: 1.4rem; }
+  .password-input__toggle { min-width: 44px; min-height: 44px; }
+  .field__input { min-height: 44px; font-size: 1rem; } /* 16 px: the phone does not zoom in on focus */
+}
+
+/* ---------- Tablets and phones ---------- */
+@media (max-width: 900px) {
+  .table-wrap .table { min-width: 680px; }      /* columns stay readable: the table scrolls instead */
+  .page-header { padding: var(--space-4); }
+  .page-header__actions { width: 100%; }
+  .page-header__actions > * { flex: 1 1 auto; justify-content: center; }
+  .card { padding: var(--space-4); }
+}
+
+@media (max-width: 480px) {
+  .brand__text { display: none; }               /* the logo is enough */
+  .app-header { gap: var(--space-2); }
+  .app-main { padding: var(--space-4) var(--space-3); }
+  .dialog { padding: var(--space-4); }
+  .dialog__actions, .form-actions { flex-direction: column-reverse; }
+  .dialog__actions .btn, .form-actions .btn { width: 100%; justify-content: center; }
+  .pending-list li { padding: var(--space-3); }
+  .defense-card__date { font-size: var(--fs-lg); }
+}
+
+/* ---------- Printing (the planning, the archive, the dashboard) ---------- */
+@page { margin: 14mm; }
+@media print {
+  .skip-link, .app-header, .app-sidebar, .sidebar-backdrop, .app-footer, .filters, .tabs,
+  .page-header__actions, .cell-actions, .table__actions, .btn, .icon-button, dialog { display: none !important; }
+  .table th:has(> .sr-only:only-child) { display: none; }   /* the empty "Actions" column header */
+
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .app-body { display: block; }
+  .app-main { max-width: none; padding: 0; }
+  .page-header { padding: 0 0 8px; background: none; border: 0; border-bottom: 2px solid #000; border-radius: 0; }
+  .page-header h1, .page-header p { color: #000; }
+  .card, .table-wrap { border: 1px solid #999; box-shadow: none; break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  .table-wrap .table { min-width: 0; font-size: 9.5pt; }
+  .table th, .table td { padding: 4px 6px; }
+  tr { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+  .badge { border: 1px solid #666; background: none; color: #000; }
+  .breakdown__segment, .breakdown__dot { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ---------- Windows high-contrast mode ---------- */
+@media (forced-colors: active) {
+  .badge, .btn, .tab, .alert, .card, .field__input, .icon-button, .nav-link.is-active, .pending-list li {
+    border: 1px solid CanvasText;
+  }
+  .tab[aria-pressed="true"], .nav-link.is-active { outline: 2px solid Highlight; }
+  .breakdown__bar { border: 1px solid CanvasText; }
+  .breakdown__segment, .breakdown__dot, .spinner__ring { forced-color-adjust: none; } /* the colours carry the data */
+}

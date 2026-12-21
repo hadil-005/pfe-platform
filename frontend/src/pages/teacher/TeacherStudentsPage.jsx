@@ -47,7 +47,7 @@ export default function TeacherStudentsPage() {
           action={<Button as={Link} to={TEACHER_PAGES.applications}>Voir les candidatures</Button>}
         />
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap" role="region" aria-label="Tableau de données" tabIndex={0}>
           <table className="table">
             <caption className="sr-only">Étudiants encadrés</caption>
             <thead>
