@@ -19,6 +19,7 @@ export const PERMISSIONS = Object.freeze({
   "account:list": [ADMIN],
   "account:set-status": [ADMIN],
   "audit:read": [ADMIN],
+  "audit:view": [ADMIN], // audit log page
 
   // ----- Subjects (Days 8-12) -----
   "subject:propose": [TEACHER],        // create, edit, submit OWN subjects

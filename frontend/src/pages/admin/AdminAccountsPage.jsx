@@ -220,7 +220,7 @@ export default function AdminAccountsPage() {
                   action={active ? <Button onClick={reset}>Réinitialiser les filtres</Button> : null}
                 />
               ) : (
-                <div className="table-wrap">
+                <div className="table-wrap" role="region" aria-label="Tableau de données" tabIndex={0}>
                   <table className="table">
                     <caption className="sr-only">Comptes utilisateurs</caption>
                     <thead>

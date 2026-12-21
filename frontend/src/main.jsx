@@ -20,6 +20,7 @@ import App from "./App.jsx";
 import AuthProvider from "./context/AuthProvider.jsx";
 import "./styles/defenses.css";
 import "./styles/dashboard.css";
+import "./styles/polish.css";
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>

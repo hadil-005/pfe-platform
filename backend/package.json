@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "upload:demo": "node src/scripts/uploadDemo.js",
-    "seed:demo": "node src/seed/seedDemoDossiers.js"
+    "seed:demo": "node src/seed/seedDemoDossiers.js",
+    "test:security": "vitest run tests/security tests/routeSecurity.test.js tests/securityHeaders.test.js tests/sourceScan.test.js tests/auditEvents.test.js"
   },
   "keywords": [],
   "author": "",

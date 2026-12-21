@@ -37,6 +37,8 @@ import teacherDefensesRoutes from "./routes/teacherDefenses.routes.js";
 import defenseReportRoutes from "./routes/defenseReport.routes.js";
 import adminArchiveRoutes from "./routes/adminArchive.routes.js";
 import adminDashboardRoutes from "./routes/adminDashboard.routes.js";
+import { hardeningHeaders } from "./middleware/hardening.js";
+import adminAuditRoutes from "./routes/adminAudit.routes.js";
 // ---------- CONFIGURATION ----------
 const APP_NAME = "PFE Platform API";
 const BODY_SIZE_LIMIT = "100kb"; // refuse huge JSON bodies
@@ -54,6 +56,7 @@ if (env.isProduction) {
 
 // ORDER MATTERS: security first, then body reading, then routes
 app.use(securityHeaders);
+app.use(hardeningHeaders);
 app.use(corsPolicy);
 app.use(globalLimiter);
 app.use(express.json({ limit: BODY_SIZE_LIMIT }));
@@ -99,6 +102,8 @@ app.use("/api/teacher/defenses", teacherDefensesRoutes);
 app.use("/api/defenses", defenseReportRoutes);
 app.use("/api/admin/archive", adminArchiveRoutes);
 app.use("/api/admin/dashboard", adminDashboardRoutes);
+app.use("/api/admin/audit", adminAuditRoutes);
+
 
 // ---------- ERRORS (must stay LAST) ----------
 app.use(notFoundHandler);

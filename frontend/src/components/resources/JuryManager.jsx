@@ -70,7 +70,7 @@ export default function JuryManager() {
         )}
       </Card>
 
-      <div className="table-wrap">
+      <div className="table-wrap" role="region" aria-label="Tableau de données" tabIndex={0}>
         <table className="table">
           <caption className="sr-only">Éligibilité des enseignants aux jurys</caption>
           <thead>
