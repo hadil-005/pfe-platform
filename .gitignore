@@ -13,3 +13,5 @@ build/
 # Windows / editor files 
 .DS_Store 
 Thumbs.db
+backups/
+imports/

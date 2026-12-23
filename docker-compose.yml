@@ -1,0 +1,124 @@
+# =====================================================
+# docker-compose.yml
+# The whole platform on ONE server. Only "web" (Caddy) has open ports.
+# Settings come from the ".env" file next to this one (see .env.example).
+# =====================================================
+name: pfe
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    command: ["--wiredTigerCacheSizeGB", "1"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?Set MONGO_APP_PASSWORD in .env}
+      MONGO_MIGRATE_PASSWORD: ${MONGO_MIGRATE_PASSWORD:?Set MONGO_MIGRATE_PASSWORD in .env}
+      MONGO_BACKUP_PASSWORD: ${MONGO_BACKUP_PASSWORD:?Set MONGO_BACKUP_PASSWORD in .env}
+    volumes:
+      - mongo-data:/data/db
+      - ./ops/mongo-init.js:/docker-entrypoint-initdb.d/10-init.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    logging: *logging
+
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    volumes:
+      - clamav-db:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/clamdcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    logging: *logging
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+      clamav:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      MONGODB_URI: mongodb://pfe_app:${MONGO_APP_PASSWORD}@mongo:27017/pfe?authSource=pfe
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      CLIENT_ORIGINS: https://${DOMAIN:?Set DOMAIN in .env}
+      UPLOAD_DIR: /data/uploads
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
+      CLAMAV_HOST: clamav
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST in .env}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_REQUIRE_TLS: ${SMTP_REQUIRE_TLS:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM in .env}
+      REHEARSAL: ${REHEARSAL:-false}
+    volumes:
+      - uploads:/data/uploads
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    logging: *logging
+
+  # One-off commands with the database administrator account:
+  #   docker compose --profile tools run --rm migrate
+  migrate:
+    build: ./backend
+    profiles: ["tools"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://pfe_admin:${MONGO_MIGRATE_PASSWORD}@mongo:27017/pfe?authSource=pfe
+      SESSION_SECRET: ${SESSION_SECRET}
+      CLIENT_ORIGINS: https://${DOMAIN}
+    command: ["npm", "run", "db:indexes"]
+
+  # Rehearsal only: catches the e-mails (read them at http://localhost:8025)
+  mailpit:
+    image: axllent/mailpit:latest
+    profiles: ["rehearsal"]
+    restart: unless-stopped
+    ports: ["127.0.0.1:8025:8025"]
+
+  web:
+    build:
+      context: .
+      dockerfile: ops/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@example.com}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    logging: *logging
+
+volumes:
+  mongo-data:
+  clamav-db:
+  uploads:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,9 @@
+node_modules
+storage
+.env
+.env.
+tests
+coverage
+src/seed
+src/scripts/uploadDemo.js
+npm-debug.log

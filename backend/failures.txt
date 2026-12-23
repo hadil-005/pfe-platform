@@ -1,0 +1,72 @@
+﻿
+> test-output.txt:640:[41m[1m FAIL [22m[49m tests/importRecords.test.js[2m > [22mApplying an import[2m > [22mwrites the 
+records, 
+  test-output.txt:641:audits it, and is idempotent
+  test-output.txt:642:[31m[1mAssertionError[22m: expected { studentsCreated: +0, ÔÇª(4) } to match object { studentsCreated: 2, 
+ÔÇª(2) }
+  test-output.txt:643:(2 matching properties omitted from actual)[39m
+  test-output.txt:644:
+  test-output.txt:645:[32m- Expected[39m
+  test-output.txt:646:[31m+ Received[39m
+  test-output.txt:647:
+  test-output.txt:648:[2m  {[22m
+  test-output.txt:649:[32m-   "studentsCreated": 2,[39m
+  test-output.txt:650:[32m-   "teachersCreated": 2,[39m
+  test-output.txt:651:[31m+   "studentsCreated": 0,[39m
+  test-output.txt:652:[31m+   "teachersCreated": 0,[39m
+> test-output.txt:666:[41m[1m FAIL [22m[49m tests/importRecords.test.js[2m > [22mApplying an import[2m > [22mnever changes the 
+  test-output.txt:667:e-mail of an existing record, and refuses a number that exists with another e-mail
+  test-output.txt:668:[31m[1mAssertionError[22m: expected [] to have a length of 1 but got +0[39m
+  test-output.txt:669:
+  test-output.txt:670:[32m- Expected[39m
+  test-output.txt:671:[31m+ Received[39m
+  test-output.txt:672:
+  test-output.txt:673:[32m- 1[39m
+  test-output.txt:674:[31m+ 0[39m
+  test-output.txt:675:
+  test-output.txt:676:[36m [2mÔØ»[22m tests/importRecords.test.js:[2m148:35[22m[39m
+  test-output.txt:677:    [90m146|[39m     [35mconst[39m { plans } [33m=[39m [35mawait[39m [34mplanImport[39m({ 
+  test-output.txt:678:students[33m:[39m changed })[33m;[39m
+> test-output.txt:687:[41m[1m FAIL [22m[49m tests/importRecords.test.js[2m > [22mApplying an import[2m > [22mleads to 
+accounts: 
+  test-output.txt:688:the imported people get a pending account from the administrator page
+  test-output.txt:689:[31m[1mError[22m: The import has errors: nothing was written.[39m
+  test-output.txt:690:[36m [2mÔØ»[22m applyImport src/services/importRecords.service.js:[2m216:36[22m[39m
+  test-output.txt:691:    [90m214|[39m // Writes the plan. Refuses if there is ANY error. With update: also cÔÇª
+  test-output.txt:692:    [90m215|[39m [35mexport[39m [35masync[39m [35mfunction[39m [34mapplyImport[39m(result[33m,[39m { 
+  test-output.txt:693:update [33m=[39m [35mfalse[39m } [33m=[39m {}) {
+  test-output.txt:694:    [90m216|[39m   if (result.errorCount > 0) throw new Error("The import has errors: nÔÇª
+  test-output.txt:695:    [90m   |[39m                                    [31m^[39m
+  test-output.txt:696:    [90m217|[39m
+  test-output.txt:697:    [90m218|[39m   [35mconst[39m done [33m=[39m {}[33m;[39m
+  test-output.txt:698:[90m [2mÔØ»[22m tests/importRecords.test.js:[2m178:11[22m[39m
+  test-output.txt:699:
+> test-output.txt:702:[41m[1m FAIL [22m[49m tests/indexCheck.test.js[2m > [22mMissing index detection[2m > [22mreports nothing 
+  test-output.txt:703:when every declared index exists
+  test-output.txt:704:[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [][39m
+  test-output.txt:705:
+  test-output.txt:706:[32m- Expected[39m
+  test-output.txt:707:[31m+ Received[39m
+  test-output.txt:708:
+  test-output.txt:709:[32m- [][39m
+  test-output.txt:710:[31m+ [[39m
+  test-output.txt:711:[31m+   "subjects {\"title\":\"text\",\"description\":\"text\",\"technologies\":\"text\"}",[39m
+  test-output.txt:712:[31m+ ][39m
+  test-output.txt:713:
+  test-output.txt:714:[36m [2mÔØ»[22m tests/indexCheck.test.js:[2m20:40[22m[39m
+> test-output.txt:726:[41m[1m FAIL [22m[49m tests/indexCheck.test.js[2m > [22mMissing index detection[2m > [22mnames an index 
+that 
+  test-output.txt:727:was dropped, and finds it again once recreated
+  test-output.txt:728:[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [][39m
+  test-output.txt:729:
+  test-output.txt:730:[32m- Expected[39m
+  test-output.txt:731:[31m+ Received[39m
+  test-output.txt:732:
+  test-output.txt:733:[32m- [][39m
+  test-output.txt:734:[31m+ [[39m
+  test-output.txt:735:[31m+   "subjects {\"title\":\"text\",\"description\":\"text\",\"technologies\":\"text\"}",[39m
+  test-output.txt:736:[31m+ ][39m
+  test-output.txt:737:
+  test-output.txt:738:[36m [2mÔØ»[22m tests/indexCheck.test.js:[2m31:40[22m[39m
+
+

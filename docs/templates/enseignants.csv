@@ -1,0 +1,3 @@
+numero;prenom;nom;email;departement;grade;membre_jury;president_jury
+P001;Karim;Benali;k.benali@univ-exemple.dz;Informatique;Professeur;oui;oui
+P002;Samira;Haddad;s.haddad@univ-exemple.dz;Informatique;Maître de conférences A;oui;non

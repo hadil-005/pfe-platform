@@ -15,6 +15,10 @@ const CONNECTION_TIMEOUT_MS = 5000; // give up after 5 seconds
 mongoose.set("sanitizeFilter", true);
 // Ignore unknown fields in queries instead of using them blindly.
 mongoose.set("strictQuery", true);
+// In production the collections and indexes are created by "npm run db:indexes", with a
+// database account that is allowed to. The running application only reads and writes.
+mongoose.set("autoIndex", !env.isProduction);
+mongoose.set("autoCreate", !env.isProduction);
 
 export async function connectDatabase() {
   try {
